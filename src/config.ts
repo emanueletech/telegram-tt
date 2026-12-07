@@ -39,12 +39,19 @@ export const PAGE_TITLE_TAURI = 'Telegram Air';
 export const TELEGRAM_API_ID = Number(import.meta.env.TG_TELEGRAM_API_ID);
 export const TELEGRAM_API_HASH = import.meta.env.TG_TELEGRAM_API_HASH;
 export const TEST_SESSION = import.meta.env.TG_TEST_SESSION;
+// Fills data the server does not provide yet for the proposed channel workspace.
+// `FEATURE_PREVIEW=demo` builds a page that always runs the offline demo, as on the published live demos.
+const FEATURE_PREVIEW_MODE = import.meta.env.TG_FEATURE_PREVIEW;
+export const IS_FEATURE_PREVIEW = FEATURE_PREVIEW_MODE === '1' || FEATURE_PREVIEW_MODE === 'demo';
+export const IS_FEATURE_PREVIEW_DEMO = IS_FEATURE_PREVIEW && (FEATURE_PREVIEW_MODE === 'demo'
+  || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('demo')));
 
 export const SESSION_LEGACY_USER_KEY = 'user_auth';
 export const SESSION_ACCOUNT_PREFIX = 'account';
 
 export const MULTIACCOUNT_MAX_SLOTS = 6;
-export const GLOBAL_STATE_CACHE_DISABLED = false;
+// The offline demo always starts from its sample channel
+export const GLOBAL_STATE_CACHE_DISABLED = IS_FEATURE_PREVIEW_DEMO;
 export const GLOBAL_STATE_CACHE_PREFIX = 'tt-global-state';
 export const SHARED_STATE_CACHE_KEY = 'tt-shared-state';
 export const GLOBAL_STATE_CACHE_USER_LIST_LIMIT = 500;

@@ -6,6 +6,8 @@ import type {
   ApiAudio,
   ApiAvatarUpload,
   ApiBirthday,
+  ApiChannelDraftMedia,
+  ApiChannelDraftState,
   ApiChat,
   ApiChatAdminRights,
   ApiChatBannedRights,
@@ -99,6 +101,7 @@ import type {
   AccountSettings,
   AttachmentCompression,
   CallSound,
+  ChannelWorkspaceView,
   ChatListType,
   ConfettiParams,
   EditingDraft,
@@ -1178,6 +1181,64 @@ export interface ActionPayloads {
   toggleManagement: ({
     force?: boolean;
   } & WithTabId) | undefined;
+  openChannelWorkspace: {
+    chatId: string;
+    view?: ChannelWorkspaceView;
+  } & WithTabId;
+  closeChannelWorkspace: WithTabId | undefined;
+  setChannelWorkspaceView: {
+    view: ChannelWorkspaceView;
+  } & WithTabId;
+  openChannelDraft: {
+    draftId?: string;
+    isNew?: boolean;
+  } & WithTabId;
+  closeChannelDraft: WithTabId | undefined;
+  loadChannelDrafts: {
+    chatId: string;
+  };
+  saveChannelDraft: {
+    chatId: string;
+    draftId?: string;
+    text: string;
+    media: ApiChannelDraftMedia[];
+  } & WithTabId;
+  restoreChannelDraftVersion: {
+    chatId: string;
+    draftId: string;
+    versionId: string;
+  };
+  setChannelDraftState: {
+    chatId: string;
+    draftId: string;
+    state: ApiChannelDraftState;
+  };
+  setChannelDraftPlannedAt: {
+    chatId: string;
+    draftId: string;
+    plannedAt?: number;
+  };
+  deleteChannelDraft: {
+    chatId: string;
+    draftId: string;
+  };
+  addChannelDraftComment: {
+    chatId: string;
+    draftId: string;
+    text: string;
+    quote?: string;
+    mentionedIds?: string[];
+  };
+  toggleChannelDraftCommentResolved: {
+    chatId: string;
+    draftId: string;
+    commentId: string;
+  };
+  publishChannelDraft: {
+    chatId: string;
+    draftId: string;
+    scheduledAt?: number;
+  } & WithTabId;
   requestNextManagementScreen: ({
     screen?: ManagementScreens;
   } & WithTabId) | undefined;

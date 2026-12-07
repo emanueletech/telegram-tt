@@ -1,5 +1,5 @@
 import {
-  memo, useCallback, useMemo, useRef, useState,
+  memo, useCallback, useEffect, useMemo, useRef, useState,
 } from '../../lib/teact/teact';
 import { getActions, withGlobal } from '../../global';
 
@@ -7,7 +7,7 @@ import type { IAnchorPosition, MessageListType, ThreadId, TranslationTone } from
 import { MAIN_THREAD_ID } from '../../api/types';
 import { ManagementScreens } from '../../types';
 
-import { COCOON_EMOJI_ID } from '../../config';
+import { COCOON_EMOJI_ID, IS_FEATURE_PREVIEW } from '../../config';
 import { requestMeasure, requestNextMutation } from '../../lib/fasterdom/fasterdom';
 import {
   getHasAdminRight,
@@ -77,6 +77,8 @@ interface StateProps {
   canCreateVoiceChat?: boolean;
   channelMonoforumId?: string;
   pendingJoinRequests?: number;
+  canOpenWorkspace?: boolean;
+  workspaceDraftsCount?: number;
   noAnimation?: boolean;
   canTranslate?: boolean;
   isTranslating?: boolean;
@@ -107,6 +109,8 @@ const HeaderActions = ({
   canCreateVoiceChat,
   channelMonoforumId,
   pendingJoinRequests,
+  canOpenWorkspace,
+  workspaceDraftsCount,
   isRightColumnShown,
   isForForum,
   noAnimation,
@@ -124,6 +128,8 @@ const HeaderActions = ({
     openMiddleSearch,
     requestMasterAndRequestCall,
     requestNextManagementScreen,
+    openChannelWorkspace,
+    loadChannelDrafts,
     showNotification,
     openChat,
     requestChatTranslation,
@@ -164,6 +170,14 @@ const HeaderActions = ({
     }
 
     requestChatTranslation({ chatId, toLanguageCode: translationLanguage });
+  });
+
+  useEffect(() => {
+    if (canOpenWorkspace) loadChannelDrafts({ chatId });
+  }, [canOpenWorkspace, chatId]);
+
+  const handleWorkspaceClick = useLastCallback(() => {
+    openChannelWorkspace({ chatId });
   });
 
   const handleJoinRequestsClick = useLastCallback(() => {
@@ -363,6 +377,20 @@ const HeaderActions = ({
           )}
         </>
       )}
+      {canOpenWorkspace && (
+        <Button
+          round
+          className="badge-button"
+          ripple={isRightColumnShown}
+          color="translucent"
+          size="smaller"
+          iconName="task-list"
+          onClick={handleWorkspaceClick}
+          ariaLabel={lang('ChannelWorkspaceOpen')}
+        >
+          {Boolean(workspaceDraftsCount) && <div className="badge">{workspaceDraftsCount}</div>}
+        </Button>
+      )}
       {!isForForum && Boolean(pendingJoinRequests) && (
         <Button
           round
@@ -472,6 +500,7 @@ export default memo(withGlobal<OwnProps>(
       && (isSuperGroup || isChannel) && (canViewStatistics || getHasAdminRight(chat, 'postStories'));
     const canShowBoostModal = !canViewBoosts && (isSuperGroup || isChannel) && !chat.isMonoforum;
     const pendingJoinRequests = isMainThread ? chatFullInfo?.requestsPending : undefined;
+    const canOpenWorkspace = IS_FEATURE_PREVIEW && isMainThread && isChannel && getHasAdminRight(chat, 'postMessages');
     const noAnimation = !selectCanAnimateInterface(global);
 
     const isTranslating = Boolean(selectRequestedChatTranslationLanguage(global, chatId));
@@ -497,6 +526,8 @@ export default memo(withGlobal<OwnProps>(
       canEnterVoiceChat,
       canCreateVoiceChat,
       pendingJoinRequests,
+      canOpenWorkspace,
+      workspaceDraftsCount: canOpenWorkspace ? global.channelDrafts.byChatId[chatId]?.length : undefined,
       noAnimation,
       canTranslate,
       isTranslating,

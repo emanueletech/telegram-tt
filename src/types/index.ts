@@ -682,6 +682,8 @@ export enum ManagementScreens {
 
 export type ManagementType = 'user' | 'group' | 'channel' | 'bot';
 
+export type ChannelWorkspaceView = 'board' | 'calendar';
+
 export type EmojiKeywords = {
   isLoading?: boolean;
   version?: number;
