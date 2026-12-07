@@ -56,6 +56,7 @@ import { copyTextToClipboardFromPromise } from '../../../util/clipboard';
 import { isDeepLink, isWalletTransferLink } from '../../../util/deepLinkParser';
 import { isUserId } from '../../../util/entities/ids';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
+import { IS_FEATURE_PREVIEW_DEMO, isDemoSampleUrl, recordDemoLinkClick } from '../../../util/featurePreview/demo';
 import generateUniqueId from '../../../util/generateUniqueId';
 import {
   areSortedArraysIntersecting,
@@ -3463,6 +3464,13 @@ addActionHandler('openUrl', async (global, actions, payload): Promise<void> => {
   const {
     url, shouldSkipModal, ignoreDeepLinks, tryInstant, previewId, linkContext, tabId = getCurrentTabId(),
   } = payload;
+
+  if (IS_FEATURE_PREVIEW_DEMO && isDemoSampleUrl(url)) {
+    recordDemoLinkClick(url);
+    actions.showNotification({ message: { key: 'FeaturePreviewDemoLinkClicked' }, tabId });
+    return;
+  }
+
   const urlWithProtocol = ensureProtocol(url);
   const parsedUrl = new URL(urlWithProtocol);
 

@@ -3,6 +3,8 @@ import type {
 } from '../../api/types';
 import { ApiMessageEntityTypes } from '../../api/types';
 
+import { getDemoLinkClicks } from './demo';
+
 const GRAPH_HOURS = 48;
 const MAX_GRAPH_DATASETS = 3;
 const GRAPH_COLORS = ['#3497ED', '#F5BD25', '#58C26B', '#E86B5C'];
@@ -68,7 +70,8 @@ export function simulatePostLinkClickTotals(
   // The first link of a post draws most clicks, the following ones fewer
   const links: ApiPostLinkClicksItem[] = urls.map((url, index) => {
     const clickThroughRate = (0.03 + random() * 0.05) / (1 + index * 0.9);
-    return { url, clicks: Math.max(1, Math.round(views * clickThroughRate)) };
+    // Clicks made in the offline demo are added, so the numbers react to the reviewer
+    return { url, clicks: Math.max(1, Math.round(views * clickThroughRate)) + getDemoLinkClicks(url) };
   }).sort((a, b) => b.clicks - a.clicks);
 
   const clicks = links.reduce((sum, { clicks: linkClicks }) => sum + linkClicks, 0);
