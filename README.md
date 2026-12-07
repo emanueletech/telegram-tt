@@ -1,6 +1,6 @@
 # Telegram Web A
 
-> **Feature preview fork:** this branch adds link click statistics for posts and shared drafts for channel admins.
+> **Feature preview fork:** this branch adds link click statistics for posts and a workspace for channel admins.
 > See [FEATURE_PREVIEW.md](FEATURE_PREVIEW.md) to try them offline.
 
 This project won the first prize 🥇 at [Telegram Lightweight Client Contest](https://contest.com/javascript-web-3) and now is an official Telegram client available to anyone at [web.telegram.org/a](https://web.telegram.org/a).

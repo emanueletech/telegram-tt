@@ -146,24 +146,53 @@ export interface LangPair {
   'StatsMessageViews': undefined;
   'StatsMessagePrivateShares': undefined;
   'StatsMessagePublicShares': undefined;
-  'ChannelDrafts': undefined;
-  'ChannelDraft': undefined;
-  'ChannelDraftsInfo': undefined;
-  'ChannelDraftsEmpty': undefined;
+  'ChannelWorkspace': undefined;
+  'ChannelWorkspaceOpen': undefined;
+  'ChannelWorkspaceBoard': undefined;
+  'ChannelWorkspaceCalendar': undefined;
+  'ChannelWorkspaceColumnInProgress': undefined;
+  'ChannelWorkspaceColumnReady': undefined;
+  'ChannelWorkspaceColumnScheduled': undefined;
+  'ChannelWorkspaceDropHere': undefined;
+  'ChannelWorkspaceNoScheduled': undefined;
+  'ChannelWorkspaceUnplanned': undefined;
+  'ChannelWorkspaceUnplannedHint': undefined;
+  'ChannelWorkspaceToday': undefined;
+  'ChannelWorkspacePrevWeek': undefined;
+  'ChannelWorkspaceNextWeek': undefined;
   'ChannelDraftNew': undefined;
   'ChannelDraftUntitled': undefined;
   'ChannelDraftStateReady': undefined;
   'ChannelDraftStateInProgress': undefined;
-  'ChannelDraftText': undefined;
-  'ChannelDraftReadyToggle': undefined;
-  'ChannelDraftNewInfo': undefined;
+  'ChannelDraftModeEdit': undefined;
+  'ChannelDraftModeChanges': undefined;
+  'ChannelDraftModePreview': undefined;
+  'ChannelDraftAddMedia': undefined;
+  'ChannelDraftDropMedia': undefined;
+  'ChannelDraftRemoveMedia': undefined;
+  'ChannelDraftTextPlaceholder': undefined;
+  'ChannelDraftCommentOnSelection': undefined;
+  'ChannelDraftCommentsTab': undefined;
+  'ChannelDraftHistoryTab': undefined;
+  'ChannelDraftResolve': undefined;
+  'ChannelDraftReopen': undefined;
+  'ChannelDraftNoComments': undefined;
   'ChannelDraftCommentPlaceholder': undefined;
   'ChannelDraftCommentSend': undefined;
+  'ChannelDraftVersionCreated': undefined;
+  'ChannelDraftVersionCurrent': undefined;
+  'ChannelDraftVersionNoTextChanges': undefined;
+  'ChannelDraftRestore': undefined;
+  'ChannelDraftPreviewPhone': undefined;
+  'ChannelDraftPreviewDesktop': undefined;
+  'ChannelDraftPreviewDark': undefined;
+  'ChannelDraftPlan': undefined;
+  'ChannelDraftNotPlanned': undefined;
+  'ChannelDraftUnsaved': undefined;
   'ChannelDraftPublish': undefined;
   'ChannelDraftSchedule': undefined;
   'ChannelDraftDelete': undefined;
   'ChannelDraftDeleteConfirm': undefined;
-  'ChannelDraftSaveFirst': undefined;
   'ChannelDraftPublished': undefined;
   'ChannelDraftScheduled': undefined;
   'StatsLinkClicks': undefined;
@@ -3906,15 +3935,27 @@ export interface LangPairWithVariables<V = LangVariable> {
     'limit4': V;
     'limit5': V;
   };
-  'ChannelDraftEditedBy': {
+  'ChannelDraftCommentQuote': {
+    'quote': V;
+  };
+  'ChannelDraftShowResolved': {
+    'count': V;
+  };
+  'ChannelDraftMediaAdded': {
+    'count': V;
+  };
+  'ChannelDraftMediaRemoved': {
+    'count': V;
+  };
+  'ChannelDraftChangesBy': {
     'user': V;
     'time': V;
   };
-  'ChannelDraftMeta': {
-    'author': V;
-    'date': V;
-    'editor': V;
+  'ChannelDraftShowingVersion': {
     'time': V;
+  };
+  'ChannelDraftPlanned': {
+    'date': V;
   };
   'StatsLinkClicksShare': {
     'percent': V;
@@ -6439,7 +6480,10 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   'LimitReachedStoriesMonthlyFinal': {
     'count': V;
   };
-  'ChannelDraftComments': {
+  'ChannelDraftWordsAdded': {
+    'count': V;
+  };
+  'ChannelDraftWordsRemoved': {
     'count': V;
   };
   'Participants': {
@@ -7388,17 +7432,113 @@ export interface LangKeyGroups {
       | 'PremiumPreviewLimitsDescription';
     variables: 'limit1' | 'limit2' | 'limit3' | 'limit4' | 'limit5';
   };
+  'quote': {
+    keys:
+      | 'ChannelDraftCommentQuote';
+    variables: 'quote';
+  };
+  'count': {
+    keys:
+      | 'ChannelDraftShowResolved'
+      | 'ChannelDraftMediaAdded'
+      | 'ChannelDraftMediaRemoved'
+      | 'ErrorRichMessageTooDeep'
+      | 'ErrorRichMessageTableTooWide'
+      | 'EmptyGroupInfoLine1'
+      | 'LimitReachedFavoriteGifs'
+      | 'LimitReachedFavoriteGifsSubtitle'
+      | 'LimitReachedFavoriteStickers'
+      | 'LimitReachedFavoriteStickersSubtitle'
+      | 'GroupsAndChannelsLimitSubtitle'
+      | 'PinChatsLimitSubtitle'
+      | 'PublicLinksLimitSubtitle'
+      | 'SavedGifsLimitSubtitle'
+      | 'FavoriteStickersLimitSubtitle'
+      | 'FoldersLimitSubtitle'
+      | 'ChatPerFolderLimitSubtitle'
+      | 'MessageTimerShortHours'
+      | 'MessageTimerShortDays'
+      | 'MediaViewDownloading'
+      | 'GiftSoldCount'
+      | 'GiftLeftCount'
+      | 'GiftAuctionForSaleOnFragment'
+      | 'GiftAuctionForSaleOnTelegram'
+      | 'GiftAuctionInfoBidCarryoverSubtitle'
+      | 'GiftAuctionCustomBidDescription'
+      | 'GiftAuctionBidPlacedMessage'
+      | 'BoostGiftStarsPerUser'
+      | 'ConnectedAccountsLimitSubtitle'
+      | 'GiveawayStarsPrepaidTitle'
+      | 'SimilarChannelsLimitSubtitle';
+    variables: 'count';
+  };
   'time,user': {
     keys:
-      | 'ChannelDraftEditedBy'
+      | 'ChannelDraftChangesBy'
       | 'UserUpdatedName'
       | 'UserUpdatedPhoto';
     variables: 'time' | 'user';
   };
-  'author,date,editor,time': {
+  'time': {
     keys:
-      | 'ChannelDraftMeta';
-    variables: 'author' | 'date' | 'editor' | 'time';
+      | 'ChannelDraftShowingVersion'
+      | 'ConversationScheduleMessageSendToday'
+      | 'AutoDeleteSetInfo'
+      | 'AutoDeleteIn'
+      | 'AutoDeleteGlobalActionFromYou'
+      | 'ActionTTLYouChanged'
+      | 'ActionTTLChannelChanged'
+      | 'SlowModeHint'
+      | 'ErrorFloodTime'
+      | 'ErrorPasswordFresh'
+      | 'ErrorSessionFresh'
+      | 'PollEndsTime'
+      | 'PollResultsTime'
+      | 'TimeIn'
+      | 'MessageMetaEditedAtTime'
+      | 'QrFreeExpiresIn'
+      | 'LinkExpiresIn'
+      | 'InviteLinkExpiresIn'
+      | 'LastSeenTodayAt'
+      | 'LastSeenYesterdayAt'
+      | 'LiveLocationUpdatedTodayAt'
+      | 'ActionStarGiftOfferExpires'
+      | 'GiftOnchainOfferExpiresIn'
+      | 'ButtonPublishAtTime'
+      | 'UnlockTimerPublicPostsSearch'
+      | 'StealthModeOnHint'
+      | 'GiftAuctionTimeLeft'
+      | 'ChannelBoostErrorBoostTooOftenText'
+      | 'LiveLocationUpdatedYesterdayAt';
+    variables: 'time';
+  };
+  'date': {
+    keys:
+      | 'ChannelDraftPlanned'
+      | 'MessageScheduledOn'
+      | 'MessageTooltipEditedDate'
+      | 'MessageTooltipForwardedDate'
+      | 'LastSeenAtDate'
+      | 'ChannelPermissionDeniedSendMessagesUntil'
+      | 'ProfileBirthdayValue'
+      | 'ProfileBirthdayTodayValue'
+      | 'ActionGroupCallScheduledChannel'
+      | 'NotificationGiftCanResellAt'
+      | 'NotificationGiftCanTransferAt'
+      | 'SettingsPasskeyUsedAt'
+      | 'BoostExpireOn'
+      | 'BoostingGiveawayNotEligible'
+      | 'BoostingUsedLinkDate'
+      | 'ChatPrivateMessageEditTimestampDate'
+      | 'LiveLocationUpdatedAtDate'
+      | 'MessageReadAt'
+      | 'StarsSubscriptionCancelInfo'
+      | 'StarsSubscriptionExpired'
+      | 'StarsSubscriptionExpiredInfo'
+      | 'StarsSubscriptionExpires'
+      | 'StarsSubscriptionRefulfillInfo'
+      | 'StarsSubscriptionRenews';
+    variables: 'date';
   };
   'percent': {
     keys:
@@ -7517,38 +7657,6 @@ export interface LangKeyGroups {
     keys:
       | 'CreateBotLimitTextPremium';
     variables: 'limit' | 'premiumLimit';
-  };
-  'time': {
-    keys:
-      | 'ConversationScheduleMessageSendToday'
-      | 'AutoDeleteSetInfo'
-      | 'AutoDeleteIn'
-      | 'AutoDeleteGlobalActionFromYou'
-      | 'ActionTTLYouChanged'
-      | 'ActionTTLChannelChanged'
-      | 'SlowModeHint'
-      | 'ErrorFloodTime'
-      | 'ErrorPasswordFresh'
-      | 'ErrorSessionFresh'
-      | 'PollEndsTime'
-      | 'PollResultsTime'
-      | 'TimeIn'
-      | 'MessageMetaEditedAtTime'
-      | 'QrFreeExpiresIn'
-      | 'LinkExpiresIn'
-      | 'InviteLinkExpiresIn'
-      | 'LastSeenTodayAt'
-      | 'LastSeenYesterdayAt'
-      | 'LiveLocationUpdatedTodayAt'
-      | 'ActionStarGiftOfferExpires'
-      | 'GiftOnchainOfferExpiresIn'
-      | 'ButtonPublishAtTime'
-      | 'UnlockTimerPublicPostsSearch'
-      | 'StealthModeOnHint'
-      | 'GiftAuctionTimeLeft'
-      | 'ChannelBoostErrorBoostTooOftenText'
-      | 'LiveLocationUpdatedYesterdayAt';
-    variables: 'time';
   };
   'date,time': {
     keys:
@@ -7722,38 +7830,6 @@ export interface LangKeyGroups {
       | 'StoryUploadFailedWithReason';
     variables: 'error';
   };
-  'count': {
-    keys:
-      | 'ErrorRichMessageTooDeep'
-      | 'ErrorRichMessageTableTooWide'
-      | 'EmptyGroupInfoLine1'
-      | 'LimitReachedFavoriteGifs'
-      | 'LimitReachedFavoriteGifsSubtitle'
-      | 'LimitReachedFavoriteStickers'
-      | 'LimitReachedFavoriteStickersSubtitle'
-      | 'GroupsAndChannelsLimitSubtitle'
-      | 'PinChatsLimitSubtitle'
-      | 'PublicLinksLimitSubtitle'
-      | 'SavedGifsLimitSubtitle'
-      | 'FavoriteStickersLimitSubtitle'
-      | 'FoldersLimitSubtitle'
-      | 'ChatPerFolderLimitSubtitle'
-      | 'MessageTimerShortHours'
-      | 'MessageTimerShortDays'
-      | 'MediaViewDownloading'
-      | 'GiftSoldCount'
-      | 'GiftLeftCount'
-      | 'GiftAuctionForSaleOnFragment'
-      | 'GiftAuctionForSaleOnTelegram'
-      | 'GiftAuctionInfoBidCarryoverSubtitle'
-      | 'GiftAuctionCustomBidDescription'
-      | 'GiftAuctionBidPlacedMessage'
-      | 'BoostGiftStarsPerUser'
-      | 'ConnectedAccountsLimitSubtitle'
-      | 'GiveawayStarsPrepaidTitle'
-      | 'SimilarChannelsLimitSubtitle';
-    variables: 'count';
-  };
   'duration,time': {
     keys:
       | 'CallMessageWithDuration';
@@ -7763,33 +7839,6 @@ export interface LangKeyGroups {
     keys:
       | 'PollResultsAnswerTitle';
     variables: 'answer' | 'percent';
-  };
-  'date': {
-    keys:
-      | 'MessageScheduledOn'
-      | 'MessageTooltipEditedDate'
-      | 'MessageTooltipForwardedDate'
-      | 'LastSeenAtDate'
-      | 'ChannelPermissionDeniedSendMessagesUntil'
-      | 'ProfileBirthdayValue'
-      | 'ProfileBirthdayTodayValue'
-      | 'ActionGroupCallScheduledChannel'
-      | 'NotificationGiftCanResellAt'
-      | 'NotificationGiftCanTransferAt'
-      | 'SettingsPasskeyUsedAt'
-      | 'BoostExpireOn'
-      | 'BoostingGiveawayNotEligible'
-      | 'BoostingUsedLinkDate'
-      | 'ChatPrivateMessageEditTimestampDate'
-      | 'LiveLocationUpdatedAtDate'
-      | 'MessageReadAt'
-      | 'StarsSubscriptionCancelInfo'
-      | 'StarsSubscriptionExpired'
-      | 'StarsSubscriptionExpiredInfo'
-      | 'StarsSubscriptionExpires'
-      | 'StarsSubscriptionRefulfillInfo'
-      | 'StarsSubscriptionRenews';
-    variables: 'date';
   };
   'amount': {
     keys:
@@ -8905,7 +8954,8 @@ export interface LangPluralKeyGroups {
       | 'LimitReachedStoriesWeeklyFinal'
       | 'LimitReachedStoriesMonthly'
       | 'LimitReachedStoriesMonthlyFinal'
-      | 'ChannelDraftComments'
+      | 'ChannelDraftWordsAdded'
+      | 'ChannelDraftWordsRemoved'
       | 'Participants'
       | 'BotInviteLimit'
       | 'RequestPeerSelectLimit'

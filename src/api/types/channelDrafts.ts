@@ -12,10 +12,26 @@ export interface ApiChannelDraft {
   authorId: string;
   lastEditorId: string;
   text: ApiFormattedText;
+  media: ApiChannelDraftMedia[];
   state: ApiChannelDraftState;
   date: number;
   editDate: number;
+  // When the admins plan to publish the draft, shown in the calendar of the channel
+  plannedAt?: number;
   comments: ApiChannelDraftComment[];
+  // Oldest first; the last version matches the current text and media
+  versions: ApiChannelDraftVersion[];
+  // Media removed from the draft that older versions still show and can bring back
+  previousMedia?: ApiChannelDraftMedia[];
+}
+
+export interface ApiChannelDraftMedia {
+  id: string;
+  type: 'photo' | 'video';
+  url: string;
+  mimeType: string;
+  width: number;
+  height: number;
 }
 
 export interface ApiChannelDraftComment {
@@ -23,4 +39,16 @@ export interface ApiChannelDraftComment {
   authorId: string;
   text: string;
   date: number;
+  // The part of the draft text the comment is about
+  quote?: string;
+  mentionedIds?: string[];
+  isResolved?: boolean;
+}
+
+export interface ApiChannelDraftVersion {
+  id: string;
+  editorId: string;
+  date: number;
+  text: string;
+  mediaIds: string[];
 }

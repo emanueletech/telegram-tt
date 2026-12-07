@@ -1,9 +1,11 @@
 import type {
-  ApiChannelDraft, ApiChatAdminRights, ApiMessage, ApiMessageEntity, ApiUpdate, ApiUser, StatisticsGraph,
+  ApiAttachment, ApiChannelDraft, ApiChannelDraftMedia, ApiChatAdminRights, ApiMessage, ApiMessageEntity, ApiUpdate,
+  ApiUser, StatisticsGraph,
 } from '../../api/types';
 import { ApiMessageEntityTypes } from '../../api/types';
 
 import { IS_FEATURE_PREVIEW } from '../../config';
+import { CHANNEL_DRAFTS_STORAGE_KEY as DRAFTS_STORAGE_KEY } from './channelDrafts';
 
 /**
  * Offline demo of the proposed features: `?demo` in a `FEATURE_PREVIEW=1` build replaces the connection to Telegram
@@ -12,7 +14,6 @@ import { IS_FEATURE_PREVIEW } from '../../config';
 export const IS_FEATURE_PREVIEW_DEMO = IS_FEATURE_PREVIEW
   && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('demo');
 
-const DRAFTS_STORAGE_KEY = 'tt-preview-channel-drafts';
 export const DEMO_CURRENT_USER_ID = '7001';
 export const DEMO_CO_ADMIN_ID = '7002';
 export const DEMO_CHANNEL_ID = '-1007000000001';
@@ -38,28 +39,44 @@ export function getFeaturePreviewDemoApiResponse(
   switch (fnName) {
     case 'sendMessage': {
       const {
-        chat, text, entities, scheduledAt,
+        chat, text, entities, scheduledAt, attachment, groupedId,
       } = (args[0] || {}) as {
-        chat?: { id: string }; text?: string; entities?: ApiMessageEntity[]; scheduledAt?: number;
+        chat?: { id: string };
+        text?: string;
+        entities?: ApiMessageEntity[];
+        scheduledAt?: number;
+        attachment?: ApiAttachment;
+        groupedId?: string;
       };
-      if (chat?.id !== DEMO_CHANNEL_ID || !text || scheduledAt) return undefined;
+      if (chat?.id !== DEMO_CHANNEL_ID || (!text && !attachment)) return undefined;
 
       const id = ++lastSentMessageId;
-      onUpdate({
-        '@type': 'newMessage',
-        chatId: DEMO_CHANNEL_ID,
+      const message: ApiMessage = {
         id,
-        message: {
-          id,
-          chatId: DEMO_CHANNEL_ID,
-          senderId: DEMO_CHANNEL_ID,
-          date: Math.floor(Date.now() / 1000),
-          isOutgoing: true,
-          content: { text: { text, entities: entities?.length ? entities : findUrlEntities(text) } },
-          viewsCount: 1,
+        chatId: DEMO_CHANNEL_ID,
+        senderId: DEMO_CHANNEL_ID,
+        date: scheduledAt || Math.floor(Date.now() / 1000),
+        isOutgoing: true,
+        isScheduled: scheduledAt ? true : undefined,
+        groupedId,
+        content: {
+          text: text ? { text, entities: entities?.length ? entities : findUrlEntities(text) } : undefined,
+          ...buildDemoMedia(id, attachment),
         },
-      });
+        viewsCount: scheduledAt ? undefined : 1,
+      };
+
+      if (scheduledAt) {
+        getDemoScheduledMessages().push(message);
+        onUpdate({ '@type': 'newScheduledMessage', chatId: DEMO_CHANNEL_ID, id, message });
+      } else {
+        onUpdate({ '@type': 'newMessage', chatId: DEMO_CHANNEL_ID, id, message });
+      }
       return undefined;
+    }
+    case 'fetchScheduledHistory': {
+      const { chat } = (args[0] || {}) as { chat?: { id: string } };
+      return chat?.id === DEMO_CHANNEL_ID ? { messages: getDemoScheduledMessages() } : undefined;
     }
     case 'fetchMessageStatistics': {
       const { messageId } = (args[0] || {}) as { messageId?: number };
@@ -200,48 +217,162 @@ function buildViewsGraph(message: ApiMessage): StatisticsGraph {
   };
 }
 
+const DEMO_MEDIA: Record<string, ApiChannelDraftMedia> = {
+  blackFriday: demoPhoto('black-friday', 1280, 720),
+  dryBox: demoPhoto('dry-box', 1080, 1080),
+  nozzle: demoPhoto('nozzle', 1080, 1080),
+  aiSlicer: demoPhoto('ai-slicer', 1280, 720),
+};
+
+function demoPhoto(name: string, width: number, height: number): ApiChannelDraftMedia {
+  return {
+    id: `demo-${name}`,
+    type: 'photo',
+    url: `./feature-preview/${name}.jpg`,
+    mimeType: 'image/jpeg',
+    width,
+    height,
+  };
+}
+
+const BLACK_FRIDAY_V1 = 'Black Friday picks for makers\n\n'
+  + 'The upgrades I would buy again for any FDM printer:\n'
+  + '1. Hardened steel nozzle — €29\n'
+  + '2. PEI sheet — €35\n'
+  + '3. Dry box\n\n'
+  + 'Full list with links: https://teslers.it/black-friday-makers-demo';
+const BLACK_FRIDAY_V2 = BLACK_FRIDAY_V1.replace('€29', '€24');
+const BLACK_FRIDAY_V3 = BLACK_FRIDAY_V2
+  .replace('3. Dry box', '3. Dry box — it sold out last time, grab it early')
+  .replace('€35', '€31');
+
+const POLL_V1 = 'Winter tyres on the Model Y: worth it in Rome?\n\nTell us in the poll, results on Friday.';
+const POLL_V2 = 'Winter tyres on the Model Y: are they worth it in central Italy?\n\n'
+  + 'Vote in the poll, I share the results and my test numbers on Friday.';
+
 export function seedDemoDrafts(now: number) {
   try {
     if (localStorage.getItem(DRAFTS_STORAGE_KEY)) return;
 
+    const inDays = (days: number, hour: number, minute = 0) => {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      date.setHours(hour, minute, 0, 0);
+      return Math.round(date.getTime() / 1000);
+    };
+    const { blackFriday, dryBox, nozzle, aiSlicer } = DEMO_MEDIA;
+
     const drafts: ApiChannelDraft[] = [
       {
-        id: 'demo-draft-1',
+        id: 'demo-draft-black-friday',
         chatId: DEMO_CHANNEL_ID,
         authorId: DEMO_CO_ADMIN_ID,
-        lastEditorId: DEMO_CO_ADMIN_ID,
-        text: {
-          text: 'Black Friday picks for makers 🛠️\n\nThe five upgrades I would buy again for any FDM printer, '
-            + 'from hardened nozzles to a dry box. Full list: https://teslers.it/black-friday-makers-demo',
-        },
+        lastEditorId: DEMO_CURRENT_USER_ID,
+        text: { text: BLACK_FRIDAY_V3 },
+        media: [blackFriday, dryBox, nozzle],
         state: 'ready',
         date: now - 26 * HOUR,
-        editDate: now - 3 * HOUR,
+        editDate: now - 2 * HOUR,
+        plannedAt: inDays(2, 18),
+        versions: [
+          {
+            id: 'v1',
+            editorId: DEMO_CO_ADMIN_ID,
+            date: now - 26 * HOUR,
+            text: BLACK_FRIDAY_V1,
+            mediaIds: [blackFriday.id],
+          },
+          {
+            id: 'v2',
+            editorId: DEMO_CO_ADMIN_ID,
+            date: now - 3 * HOUR,
+            text: BLACK_FRIDAY_V2,
+            mediaIds: [blackFriday.id, nozzle.id],
+          },
+          {
+            id: 'v3',
+            editorId: DEMO_CURRENT_USER_ID,
+            date: now - 2 * HOUR,
+            text: BLACK_FRIDAY_V3,
+            mediaIds: [blackFriday.id, dryBox.id, nozzle.id],
+          },
+        ],
         comments: [
           {
-            id: 'demo-comment-1',
+            id: 'c1',
             authorId: DEMO_CO_ADMIN_ID,
-            text: 'Ready from my side. Can you check the prices before 18:00?',
+            text: 'The price dropped this morning, I updated it.',
+            quote: 'Hardened steel nozzle — €24',
             date: now - 3 * HOUR,
           },
           {
-            id: 'demo-comment-2',
+            id: 'c2',
             authorId: DEMO_CURRENT_USER_ID,
-            text: 'Prices checked. Let\'s move the dry box to the top, it sold out last time.',
+            text: '@Alex I added the dry box photo and a note: it sold out last time.',
+            mentionedIds: [DEMO_CO_ADMIN_ID],
             date: now - 2 * HOUR,
+          },
+          {
+            id: 'c3',
+            authorId: DEMO_CO_ADMIN_ID,
+            text: 'Good call. Ready from my side, planned for Friday evening.',
+            quote: 'it sold out last time',
+            date: now - 70 * 60,
+          },
+          {
+            id: 'c4',
+            authorId: DEMO_CURRENT_USER_ID,
+            text: 'Fixed the typo in the title.',
+            date: now - 20 * HOUR,
+            isResolved: true,
           },
         ],
       },
       {
-        id: 'demo-draft-2',
+        id: 'demo-draft-ai-slicer',
         chatId: DEMO_CHANNEL_ID,
         authorId: DEMO_CURRENT_USER_ID,
         lastEditorId: DEMO_CURRENT_USER_ID,
-        text: { text: 'Teaser: the new AI slicer assistant is coming next week. Guess what it does?' },
+        text: { text: 'Teaser: the new AI slicer assistant is coming next week.\n\nGuess what it does?' },
+        media: [aiSlicer],
         state: 'inProgress',
         date: now - 50 * 60,
         editDate: now - 40 * 60,
+        versions: [{
+          id: 'v1',
+          editorId: DEMO_CURRENT_USER_ID,
+          date: now - 40 * 60,
+          text: 'Teaser: the new AI slicer assistant is coming next week.\n\nGuess what it does?',
+          mediaIds: [aiSlicer.id],
+        }],
         comments: [],
+      },
+      {
+        id: 'demo-draft-poll',
+        chatId: DEMO_CHANNEL_ID,
+        authorId: DEMO_CO_ADMIN_ID,
+        lastEditorId: DEMO_CURRENT_USER_ID,
+        text: { text: POLL_V2 },
+        media: [],
+        state: 'inProgress',
+        date: now - 30 * HOUR,
+        editDate: now - 5 * HOUR,
+        plannedAt: inDays(4, 9, 30),
+        versions: [
+          {
+            id: 'v1', editorId: DEMO_CO_ADMIN_ID, date: now - 30 * HOUR, text: POLL_V1, mediaIds: [],
+          },
+          {
+            id: 'v2', editorId: DEMO_CURRENT_USER_ID, date: now - 5 * HOUR, text: POLL_V2, mediaIds: [],
+          },
+        ],
+        comments: [{
+          id: 'c1',
+          authorId: DEMO_CO_ADMIN_ID,
+          text: '@Emanuele can you add your range numbers before we post?',
+          mentionedIds: [DEMO_CURRENT_USER_ID],
+          date: now - 4 * HOUR,
+        }],
       },
     ];
 
@@ -251,6 +382,32 @@ export function seedDemoDrafts(now: number) {
   }
 }
 
+let demoScheduledMessages: ApiMessage[] | undefined;
+
+function getDemoScheduledMessages() {
+  if (!demoScheduledMessages) {
+    const at = (days: number, hour: number, minute = 0) => {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      date.setHours(hour, minute, 0, 0);
+      return Math.round(date.getTime() / 1000);
+    };
+    demoScheduledMessages = [
+      { id: 301, text: 'Weekly print: a modular cable organizer, free files inside.', date: at(1, 9) },
+      { id: 302, text: 'Live Q&A on Saturday: ask me anything about the Snapmaker U1.', date: at(5, 12, 30) },
+    ].map(({ id, text, date }) => ({
+      id,
+      chatId: DEMO_CHANNEL_ID,
+      senderId: DEMO_CHANNEL_ID,
+      date,
+      isOutgoing: true,
+      isScheduled: true,
+      content: { text: { text } },
+    }));
+  }
+  return demoScheduledMessages;
+}
+
 // The server finds links in the text of a sent post; the demo does the same for published drafts
 function findUrlEntities(text: string): ApiMessageEntity[] {
   return [...text.matchAll(/https?:\/\/\S+/g)].map((match) => ({
@@ -258,4 +415,33 @@ function findUrlEntities(text: string): ApiMessageEntity[] {
     offset: match.index,
     length: match[0].length,
   }));
+}
+
+function buildDemoMedia(id: number, attachment?: ApiAttachment): Partial<ApiMessage['content']> {
+  if (!attachment) return {};
+  const { width = 1280, height = 720 } = attachment.quick || {};
+  if (attachment.mimeType.startsWith('video/')) {
+    return {
+      video: {
+        mediaType: 'video',
+        id: `demo-video-${id}`,
+        mimeType: attachment.mimeType,
+        duration: 0,
+        fileName: attachment.filename,
+        width,
+        height,
+        size: attachment.size,
+        blobUrl: attachment.blobUrl,
+      },
+    };
+  }
+  return {
+    photo: {
+      mediaType: 'photo',
+      id: `demo-photo-${id}`,
+      date: Math.floor(Date.now() / 1000),
+      sizes: [{ type: 'x', width, height }],
+      blobUrl: attachment.blobUrl,
+    },
+  };
 }

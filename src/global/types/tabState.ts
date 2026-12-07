@@ -90,6 +90,7 @@ import type { ReducerAction } from '../../hooks/useReducer';
 import type {
   ActiveDownloads,
   ActiveEmojiInteraction,
+  ChannelWorkspaceView,
   ChatCreationProgress,
   ChatMediaSearchParams,
   ChatRequestedTranslations,
@@ -617,6 +618,12 @@ export type TabState = {
 
   safeLinkModalUrl?: string;
   safeLinkModalIsWidget?: boolean;
+  channelWorkspace?: {
+    chatId: string;
+    view: ChannelWorkspaceView;
+    openedDraftId?: string;
+    isCreatingDraft?: true;
+  };
   mapModal?: {
     point: ApiGeoPoint;
     zoom?: number;

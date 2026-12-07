@@ -1,97 +1,156 @@
 import type {
-  ApiChannelDraft, ApiChannelDraftComment, ApiChannelDraftState, ApiFormattedText,
+  ApiChannelDraft, ApiChannelDraftComment, ApiChannelDraftMedia, ApiChannelDraftState,
 } from '../../api/types';
 
 import { getServerTime } from '../serverTime';
 
 /**
- * Stands in for the server side of shared channel drafts while the feature is a proposal. Each method matches a
- * request described in `docs/proposals/shared-channel-drafts.md`. Drafts are kept in `localStorage`, so they are
- * shared between the tabs of one browser only. Enabled only with `FEATURE_PREVIEW=1`.
+ * Stands in for the server side of the channel workspace while it is a proposal. Each function matches a request
+ * described in `docs/proposals/channel-workspace.md`. Drafts are kept in `localStorage`, so they are shared between
+ * the tabs of one browser only. Enabled only with `FEATURE_PREVIEW=1`.
  */
-const STORAGE_KEY = 'tt-preview-channel-drafts';
+export const CHANNEL_DRAFTS_STORAGE_KEY = 'tt-preview-channel-drafts';
 
 type Store = Record<string, ApiChannelDraft[]>;
 
+let memoryStore: Store | undefined;
+
 export function fetchChannelDrafts(chatId: string) {
-  return sortDrafts(readStore()[chatId] || []);
+  return readStore()[chatId] || [];
 }
 
 export function saveChannelDraft({
-  chatId, draftId, text, state, editorId,
+  chatId, draftId, text, media, editorId,
 }: {
   chatId: string;
   draftId?: string;
-  text: ApiFormattedText;
-  state: ApiChannelDraftState;
+  text: string;
+  media: ApiChannelDraftMedia[];
   editorId: string;
 }) {
-  const store = readStore();
-  const drafts = store[chatId] || [];
   const now = getServerTime();
-  const existing = draftId ? drafts.find(({ id }) => id === draftId) : undefined;
-
-  const draft: ApiChannelDraft = existing ? {
-    ...existing,
-    text,
-    state,
-    lastEditorId: editorId,
-    editDate: now,
-  } : {
+  const version = {
     id: generateId(),
-    chatId,
-    authorId: editorId,
-    lastEditorId: editorId,
-    text,
-    state,
+    editorId,
     date: now,
-    editDate: now,
-    comments: [],
+    text,
+    mediaIds: media.map(({ id }) => id),
   };
 
-  store[chatId] = existing ? drafts.map((item) => (item.id === draft.id ? draft : item)) : [draft, ...drafts];
-  writeStore(store);
+  const existing = draftId ? findDraft(readStore(), chatId, draftId) : undefined;
+  if (!existing) {
+    const draft: ApiChannelDraft = {
+      id: generateId(),
+      chatId,
+      authorId: editorId,
+      lastEditorId: editorId,
+      text: { text },
+      media,
+      state: 'inProgress',
+      date: now,
+      editDate: now,
+      comments: [],
+      versions: [version],
+    };
+    return updateDrafts(chatId, (drafts) => [draft, ...drafts]) && draft;
+  }
 
-  return draft;
+  return updateDraft(chatId, existing.id, (draft) => ({
+    ...draft,
+    text: { text },
+    media,
+    lastEditorId: editorId,
+    editDate: now,
+    versions: [...draft.versions, version],
+  }));
+}
+
+export function restoreChannelDraftVersion(chatId: string, draftId: string, versionId: string, editorId: string) {
+  const draft = findDraft(readStore(), chatId, draftId);
+  const version = draft?.versions.find(({ id }) => id === versionId);
+  if (!draft || !version) return undefined;
+
+  // Media removed since that version is gone, so a restore brings back what is still known
+  const knownMedia = new Map(collectMedia(draft).map((item) => [item.id, item]));
+  const media = version.mediaIds.map((id) => knownMedia.get(id)).filter(Boolean);
+
+  return saveChannelDraft({
+    chatId, draftId, text: version.text, media, editorId,
+  });
+}
+
+export function setChannelDraftState(chatId: string, draftId: string, state: ApiChannelDraftState) {
+  return updateDraft(chatId, draftId, (draft) => ({ ...draft, state }));
+}
+
+export function setChannelDraftPlannedAt(chatId: string, draftId: string, plannedAt?: number) {
+  return updateDraft(chatId, draftId, (draft) => ({ ...draft, plannedAt }));
 }
 
 export function deleteChannelDraft(chatId: string, draftId: string) {
-  const store = readStore();
-  store[chatId] = (store[chatId] || []).filter(({ id }) => id !== draftId);
-  writeStore(store);
+  updateDrafts(chatId, (drafts) => drafts.filter(({ id }) => id !== draftId));
 }
 
 export function addChannelDraftComment({
-  chatId, draftId, text, authorId,
-}: {
-  chatId: string;
-  draftId: string;
-  text: string;
-  authorId: string;
-}) {
-  const store = readStore();
-  const draft = store[chatId]?.find(({ id }) => id === draftId);
-  if (!draft) return undefined;
-
+  chatId, draftId, text, quote, mentionedIds, authorId,
+}: Omit<ApiChannelDraftComment, 'id' | 'date'> & { chatId: string; draftId: string }) {
   const comment: ApiChannelDraftComment = {
     id: generateId(),
     authorId,
     text,
     date: getServerTime(),
+    quote,
+    mentionedIds: mentionedIds?.length ? mentionedIds : undefined,
   };
-  draft.comments = [...draft.comments, comment];
-  writeStore(store);
 
-  return draft;
+  return updateDraft(chatId, draftId, (draft) => ({ ...draft, comments: [...draft.comments, comment] }));
 }
 
-function sortDrafts(drafts: ApiChannelDraft[]) {
-  return [...drafts].sort((a, b) => b.editDate - a.editDate);
+export function toggleChannelDraftCommentResolved(chatId: string, draftId: string, commentId: string) {
+  return updateDraft(chatId, draftId, (draft) => ({
+    ...draft,
+    comments: draft.comments.map((comment) => (
+      comment.id === commentId ? { ...comment, isResolved: !comment.isResolved || undefined } : comment
+    )),
+  }));
+}
+
+// Every media item a draft ever had, so versions can show and restore removed photos while the draft exists
+function collectMedia(draft: ApiChannelDraft) {
+  return [...draft.media, ...(draft.previousMedia || [])];
+}
+
+type StoredDraft = ApiChannelDraft;
+
+function updateDraft(chatId: string, draftId: string, update: (draft: StoredDraft) => StoredDraft) {
+  let updated: StoredDraft | undefined;
+  updateDrafts(chatId, (drafts) => drafts.map((draft: StoredDraft) => {
+    if (draft.id !== draftId) return draft;
+    updated = update(draft);
+    const currentIds = new Set(updated.media.map(({ id }) => id));
+    const removed = collectMedia(draft).filter(({ id }) => !currentIds.has(id));
+    updated.previousMedia = removed.length ? removed : undefined;
+    return updated;
+  }));
+  return updated;
+}
+
+function updateDrafts(chatId: string, update: (drafts: StoredDraft[]) => StoredDraft[]) {
+  const store = readStore();
+  store[chatId] = update(store[chatId] || []);
+  writeStore(store);
+  return true;
+}
+
+function findDraft(store: Store, chatId: string, draftId: string): StoredDraft | undefined {
+  return store[chatId]?.find(({ id }) => id === draftId);
 }
 
 function readStore(): Store {
+  if (memoryStore) return structuredClone(memoryStore);
+
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') as Store;
+    return JSON.parse(localStorage.getItem(CHANNEL_DRAFTS_STORAGE_KEY) || '{}') as Store;
   } catch {
     return {};
   }
@@ -99,9 +158,11 @@ function readStore(): Store {
 
 function writeStore(store: Store) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    localStorage.setItem(CHANNEL_DRAFTS_STORAGE_KEY, JSON.stringify(store));
+    memoryStore = undefined;
   } catch {
-    // Storage may be full or unavailable; the drafts then last only for this session
+    // Large media can exceed the storage quota; the drafts then last only for this session
+    memoryStore = store;
   }
 }
 

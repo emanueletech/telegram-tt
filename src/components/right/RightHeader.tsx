@@ -128,8 +128,6 @@ enum HeaderContent {
   EditTopic,
   SavedDialogs,
   NewDiscussionGroup,
-  ManageChannelDrafts,
-  ManageChannelDraft,
 }
 
 const RightHeader = ({
@@ -306,10 +304,6 @@ const RightHeader = ({
       HeaderContent.ManageJoinRequests
     ) : managementScreen === ManagementScreens.NewDiscussionGroup ? (
       HeaderContent.NewDiscussionGroup
-    ) : managementScreen === ManagementScreens.ChannelDrafts ? (
-      HeaderContent.ManageChannelDrafts
-    ) : managementScreen === ManagementScreens.ChannelDraft ? (
-      HeaderContent.ManageChannelDraft
     ) : undefined // Never reached
   ) : isStatistics ? (
     HeaderContent.Statistics
@@ -468,10 +462,6 @@ const RightHeader = ({
         );
       case HeaderContent.ManageJoinRequests:
         return <h3 className="title">{isChannel ? lang('SubscribeRequests') : lang('MemberRequests')}</h3>;
-      case HeaderContent.ManageChannelDrafts:
-        return <h3 className="title">{lang('ChannelDrafts')}</h3>;
-      case HeaderContent.ManageChannelDraft:
-        return <h3 className="title">{lang('ChannelDraft')}</h3>;
       case HeaderContent.ManageGroupAddAdmins:
         return <h3 className="title">{lang('ChannelManagementAddModerator')}</h3>;
       case HeaderContent.Statistics:

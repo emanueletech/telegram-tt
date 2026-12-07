@@ -86,6 +86,7 @@ const ManageChannel = ({
     loadChatJoinRequests,
     toggleAutoTranslation,
     loadChannelDrafts,
+    openChannelWorkspace,
   } = getActions();
 
   const currentTitle = chat?.title || '';
@@ -156,7 +157,7 @@ const ManageChannel = ({
   });
 
   const handleClickDrafts = useLastCallback(() => {
-    onScreenSelect(ManagementScreens.ChannelDrafts);
+    openChannelWorkspace({ chatId });
   });
 
   const handleClickRequests = useLastCallback(() => {
@@ -335,7 +336,7 @@ const ManageChannel = ({
           <Island>
             <Row
               before={<RowIcon name="document" />}
-              title={lang('ChannelDrafts')}
+              title={lang('ChannelWorkspace')}
               subtitle={draftsCount !== undefined ? formatInteger(draftsCount) : lang('Loading')}
               dividerInset={RowDividerInset.IconRegular}
               onClick={handleClickDrafts}

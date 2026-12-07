@@ -9,8 +9,6 @@ import { selectCurrentManagementType } from '../../../global/selectors';
 
 import ManageBot from './ManageBot';
 import ManageChannel from './ManageChannel';
-import ManageChannelDraft from './ManageChannelDraft';
-import ManageChannelDrafts from './ManageChannelDrafts';
 import ManageChatAdministrators from './ManageChatAdministrators';
 import ManageChatPrivacyType from './ManageChatPrivacyType';
 import ManageChatRemovedUsers from './ManageChatRemovedUsers';
@@ -289,24 +287,6 @@ const Management: FC<OwnProps & StateProps> = ({
         <ManageJoinRequests
           chatId={chatId}
           isActive={isActive}
-          onClose={onClose}
-        />
-      );
-    case ManagementScreens.ChannelDrafts:
-      return (
-        <ManageChannelDrafts
-          chatId={chatId}
-          isActive={isActive}
-          onScreenSelect={onScreenSelect}
-          onClose={onClose}
-        />
-      );
-    case ManagementScreens.ChannelDraft:
-      return (
-        <ManageChannelDraft
-          chatId={chatId}
-          isActive={isActive}
-          onScreenSelect={onScreenSelect}
           onClose={onClose}
         />
       );

@@ -24,6 +24,7 @@ import BoostModal from './boost/BoostModal.async';
 import BotCreationModal from './botCreation/BotCreationModal.async';
 import BotInviteModal from './botInvite/BotInviteModal.async';
 import BrowserModal from './browser/BrowserModal.async';
+import ChannelWorkspaceModal from './channelWorkspace/ChannelWorkspaceModal.async';
 import ChatInviteModal from './chatInvite/ChatInviteModal.async';
 import ChatlistModal from './chatlist/ChatlistModal.async';
 import CocoonModal from './cocoon/CocoonModal.async';
@@ -114,6 +115,7 @@ type ModalKey = keyof Pick<TabState,
   'urlAuth' |
   'safeLinkModalUrl' |
   'mapModal' |
+  'channelWorkspace' |
   'oneTimeMediaModal' |
   'inviteViaLinkModal' |
   'requestedAttachBotInstall' |
@@ -203,7 +205,8 @@ type ModalKey = keyof Pick<TabState,
   'joinGroupCallModal' |
   'paidMessageConfirmModal'
 >;
-type WrappedModalKey = 'pollModal' | 'musicPicker' | 'mapModal' | 'safeLinkModalUrl' | 'autoDeleteTimerModal'
+type WrappedModalKey = 'pollModal' | 'musicPicker' | 'mapModal' | 'channelWorkspace' | 'safeLinkModalUrl'
+  | 'autoDeleteTimerModal'
   | 'botCreationModal' | 'botInviteModal' | 'settingsConfirmation' | 'mediaAccessModal' | 'joinGroupCallModal'
   | 'paidMessageConfirmModal';
 type LegacyModalKey = Exclude<ModalKey, WrappedModalKey>;
@@ -351,6 +354,7 @@ const WRAPPED_MODALS: WrappedModalRegistry = {
   pollModal: PollModal,
   musicPicker: MusicPickerModal,
   mapModal: MapModal,
+  channelWorkspace: ChannelWorkspaceModal,
   safeLinkModalUrl: SafeLinkModal,
   autoDeleteTimerModal: AutoDeleteTimerModal,
   botCreationModal: BotCreationModal,

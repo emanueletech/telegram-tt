@@ -210,11 +210,7 @@ const RightColumn: FC<OwnProps & StateProps> = ({
           case ManagementScreens.Reactions:
           case ManagementScreens.JoinRequests:
           case ManagementScreens.ChannelRemovedUsers:
-          case ManagementScreens.ChannelDrafts:
             setManagementScreen(ManagementScreens.Initial);
-            break;
-          case ManagementScreens.ChannelDraft:
-            setManagementScreen(ManagementScreens.ChannelDrafts);
             break;
           case ManagementScreens.GroupUserPermissionsCreate:
           case ManagementScreens.GroupRemovedUsers:
