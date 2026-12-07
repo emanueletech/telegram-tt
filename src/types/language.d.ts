@@ -3834,6 +3834,7 @@ export interface LangPair {
   'SettingsKeywordsLogOut': undefined;
   'SettingsKeywordsShortcuts': undefined;
   'SettingsSearchEmpty': undefined;
+  'FeaturePreviewDemoLinkClicked': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {

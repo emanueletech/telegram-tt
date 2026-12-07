@@ -5128,3 +5128,4 @@
 "SettingsKeywordsLogOut" = "log out, sign out, exit";
 "SettingsKeywordsShortcuts" = "hotkeys, shortcuts, keyboard, keys, keybindings";
 "SettingsSearchEmpty" = "Start typing to find a setting";
+"FeaturePreviewDemoLinkClicked" = "Click counted. Links in the demo posts are samples, so no page opens.";

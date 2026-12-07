@@ -31,6 +31,26 @@ export const DEMO_ADMIN_RIGHTS: ApiChatAdminRights = {
 
 let lastSentMessageId = 200;
 
+const demoLinkClicks: Record<string, number> = {};
+
+function getLinkKey(url: string) {
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+}
+
+/** The sample posts link to pages that don't exist: in the demo they are counted instead of opened */
+export function isDemoSampleUrl(url: string) {
+  return /demo/i.test(getLinkKey(url));
+}
+
+export function recordDemoLinkClick(url: string) {
+  const key = getLinkKey(url);
+  demoLinkClicks[key] = (demoLinkClicks[key] || 0) + 1;
+}
+
+export function getDemoLinkClicks(url: string) {
+  return demoLinkClicks[getLinkKey(url)] || 0;
+}
+
 /** Answers API calls in the demo: the sample channel loads, posts publish, everything else has no data */
 export function getFeaturePreviewDemoApiResponse(
   fnName: string, args: unknown[], onUpdate: (update: ApiUpdate) => void,
