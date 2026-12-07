@@ -11,6 +11,7 @@ import { IS_SAFARI } from '../../../util/browser/windowEnvironment';
 import { logDebugMessage } from '../../../util/debugConsole';
 import Deferred from '../../../util/Deferred';
 import { getCurrentTabId, subscribeToMasterChange } from '../../../util/establishMultitabRole';
+import { getFeaturePreviewDemoApiResponse, IS_FEATURE_PREVIEW_DEMO } from '../../../util/featurePreview/demo';
 import generateUniqueId from '../../../util/generateUniqueId';
 import { ACCOUNT_SLOT, DATA_BROADCAST_CHANNEL_NAME } from '../../../util/multiaccount';
 import { pause, throttleWithTickEnd } from '../../../util/schedulers';
@@ -73,6 +74,10 @@ let isInited = false;
 
 export function initApi(onUpdate: OnApiUpdate, initialArgs: ApiInitialArgs) {
   updateCallback = onUpdate;
+
+  if (IS_FEATURE_PREVIEW_DEMO) {
+    return Promise.resolve();
+  }
 
   if (!isMasterTab) {
     initApiOnMasterTab(initialArgs);
@@ -261,6 +266,12 @@ export function callApiLocal<T extends keyof Methods>(
 }
 
 export function callApi<T extends keyof Methods>(fnName: T, ...args: MethodArgs<T>): EnsurePromise<MethodResponse<T>> {
+  if (IS_FEATURE_PREVIEW_DEMO) {
+    return Promise.resolve(
+      getFeaturePreviewDemoApiResponse(fnName, args, updateCallback),
+    ) as EnsurePromise<MethodResponse<T>>;
+  }
+
   if (!isInited && isMasterTab) {
     if (NO_QUEUE_BEFORE_INIT.has(fnName)) {
       return Promise.resolve(undefined) as EnsurePromise<MethodResponse<T>>;
