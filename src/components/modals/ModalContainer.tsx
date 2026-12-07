@@ -77,6 +77,7 @@ import PaidMessageConfirmModal from './paidMessageConfirm/PaidMessageConfirmModa
 import PaidReactionModal from './paidReaction/PaidReactionModal.async';
 import PasskeyModal from './passkey/PasskeyModal.async';
 import PollModal from './poll/PollModal.async';
+import PostInsightsModal from './postInsights/PostInsightsModal.async';
 import PreparedMessageModal from './preparedMessage/PreparedMessageModal.async';
 import PriceConfirmModal from './priceConfirm/PriceConfirmModal.async';
 import ProfileRatingModal from './profileRating/ProfileRatingModal.async';
@@ -116,6 +117,7 @@ type ModalKey = keyof Pick<TabState,
   'safeLinkModalUrl' |
   'mapModal' |
   'channelWorkspace' |
+  'postInsights' |
   'oneTimeMediaModal' |
   'inviteViaLinkModal' |
   'requestedAttachBotInstall' |
@@ -205,8 +207,8 @@ type ModalKey = keyof Pick<TabState,
   'joinGroupCallModal' |
   'paidMessageConfirmModal'
 >;
-type WrappedModalKey = 'pollModal' | 'musicPicker' | 'mapModal' | 'channelWorkspace' | 'safeLinkModalUrl'
-  | 'autoDeleteTimerModal'
+type WrappedModalKey = 'pollModal' | 'musicPicker' | 'mapModal' | 'channelWorkspace' | 'postInsights'
+  | 'safeLinkModalUrl' | 'autoDeleteTimerModal'
   | 'botCreationModal' | 'botInviteModal' | 'settingsConfirmation' | 'mediaAccessModal' | 'joinGroupCallModal'
   | 'paidMessageConfirmModal';
 type LegacyModalKey = Exclude<ModalKey, WrappedModalKey>;
@@ -355,6 +357,7 @@ const WRAPPED_MODALS: WrappedModalRegistry = {
   musicPicker: MusicPickerModal,
   mapModal: MapModal,
   channelWorkspace: ChannelWorkspaceModal,
+  postInsights: PostInsightsModal,
   safeLinkModalUrl: SafeLinkModal,
   autoDeleteTimerModal: AutoDeleteTimerModal,
   botCreationModal: BotCreationModal,

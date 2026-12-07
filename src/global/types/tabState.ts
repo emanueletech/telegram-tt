@@ -618,6 +618,10 @@ export type TabState = {
 
   safeLinkModalUrl?: string;
   safeLinkModalIsWidget?: boolean;
+  postInsights?: {
+    chatId: string;
+    messageId: number;
+  };
   channelWorkspace?: {
     chatId: string;
     view: ChannelWorkspaceView;

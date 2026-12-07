@@ -67,6 +67,8 @@ export interface ApiPostStatistics {
 export interface ApiPostLinkClicks {
   clicks: number;
   uniqueClicks: number;
+  // Clicks by readers who saw the post forwarded to another chat
+  clicksFromForwards?: number;
   links: ApiPostLinkClicksItem[];
 }
 

@@ -45,7 +45,7 @@ import type {
 import type { Signal } from '../../../util/signals';
 import { MAIN_THREAD_ID } from '../../../api/types';
 
-import { EMOJI_STATUS_LOOP_LIMIT, MESSAGE_APPEARANCE_DELAY } from '../../../config';
+import { EMOJI_STATUS_LOOP_LIMIT, IS_FEATURE_PREVIEW, MESSAGE_APPEARANCE_DELAY } from '../../../config';
 import {
   areReactionsEmpty,
   extractMessageText,
@@ -141,6 +141,7 @@ import { IS_ANDROID, IS_TRANSLATION_SUPPORTED } from '../../../util/browser/wind
 import buildClassName from '../../../util/buildClassName';
 import buildStyle from '../../../util/buildStyle';
 import { isUserId } from '../../../util/entities/ids';
+import { simulatePostLinkClickTotals } from '../../../util/featurePreview/linkClicks';
 import { getMessageKey } from '../../../util/keys/messageKey';
 import { parseTranslationCacheKey } from '../../../util/keys/translationKey';
 import { getServerTime } from '../../../util/serverTime';
@@ -217,6 +218,7 @@ import MessagePhoneCall from './MessagePhoneCall';
 import PaidMediaOverlay from './PaidMediaOverlay';
 import Photo from './Photo';
 import Poll from './poll/Poll';
+import PostInsightsChip from './PostInsightsChip';
 import Reactions from './reactions/Reactions';
 import RoundVideo from './RoundVideo';
 import Sticker from './Sticker';
@@ -267,6 +269,7 @@ type OwnProps = {
 
 type StateProps = {
   theme: ThemeKey;
+  linkClicksPreview?: number;
   forceSenderName?: boolean;
   sender?: ApiPeer;
   canShowSender: boolean;
@@ -405,6 +408,7 @@ const Message = ({
   transcribedText,
   isLastInList,
   theme,
+  linkClicksPreview,
   forceSenderName,
   sender,
   canShowSender,
@@ -2162,6 +2166,9 @@ const Message = ({
             onClick={handleLocalInlineButtonClick}
           />
         )}
+        {linkClicksPreview !== undefined && !isInDocumentGroupNotLast && (
+          <PostInsightsChip chatId={chatId} messageId={messageId} clicks={linkClicksPreview} />
+        )}
         {reactionsPosition === 'outside' && !isStoryMention && (
           <Reactions
             message={reactionMessage!}
@@ -2249,6 +2256,10 @@ export default memo(withGlobal<OwnProps>(
     const isGroup = chat && isChatGroup(chat);
     const chatFullInfo = !isChatWithUser ? selectChatFullInfo(global, chatId) : undefined;
     const { boostsApplied } = chatFullInfo || {};
+    const linkClicksPreview = IS_FEATURE_PREVIEW && isChannel && chatFullInfo?.canViewStatistics
+      && messageListType === 'thread' && message.viewsCount
+      ? simulatePostLinkClickTotals(message, message.viewsCount, webPage?.url)?.clicks
+      : undefined;
     const webPageStoryData = webPage?.story;
     const webPageStory = webPageStoryData
       ? selectPeerStory(global, webPageStoryData.peerId, webPageStoryData.id)
@@ -2391,6 +2402,7 @@ export default memo(withGlobal<OwnProps>(
     const allowedAttachmentOptions = getAllowedAttachmentOptions(chat, chatFullInfo, isChatWithBot);
 
     return {
+      linkClicksPreview,
       theme: selectTheme(global),
       forceSenderName,
       sender,

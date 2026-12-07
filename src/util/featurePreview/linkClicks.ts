@@ -46,6 +46,20 @@ export function getPostLinks(message: ApiMessage, webPageUrl?: string) {
 export function simulatePostLinkClicks(
   message: ApiMessage, viewsCount: number | undefined, webPageUrl?: string,
 ): { linkClicks: ApiPostLinkClicks; linkClicksGraph: StatisticsGraph } | undefined {
+  const linkClicks = simulatePostLinkClickTotals(message, viewsCount, webPageUrl);
+  if (!linkClicks) return undefined;
+
+  const random = createRandom(`${message.chatId}:${message.id}:graph`);
+  return {
+    linkClicks,
+    linkClicksGraph: buildClicksGraph(message.date, linkClicks.links, random),
+  };
+}
+
+/** The totals alone, cheap enough to show on every post of the message list */
+export function simulatePostLinkClickTotals(
+  message: ApiMessage, viewsCount: number | undefined, webPageUrl?: string,
+): ApiPostLinkClicks | undefined {
   const urls = getPostLinks(message, webPageUrl);
   if (!urls.length) return undefined;
 
@@ -58,14 +72,14 @@ export function simulatePostLinkClicks(
   }).sort((a, b) => b.clicks - a.clicks);
 
   const clicks = links.reduce((sum, { clicks: linkClicks }) => sum + linkClicks, 0);
+  // Shared posts bring clicks from other chats in proportion to how often they were forwarded
+  const forwardShare = Math.min(0.45, 0.12 + ((message.forwardsCount || 0) / views) * 12 + random() * 0.08);
 
   return {
-    linkClicks: {
-      clicks,
-      uniqueClicks: Math.round(clicks * UNIQUE_CLICKS_SHARE),
-      links,
-    },
-    linkClicksGraph: buildClicksGraph(message.date, links, random),
+    clicks,
+    uniqueClicks: Math.round(clicks * UNIQUE_CLICKS_SHARE),
+    clicksFromForwards: Math.round(clicks * forwardShare),
+    links,
   };
 }
 

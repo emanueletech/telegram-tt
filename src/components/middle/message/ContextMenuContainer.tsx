@@ -26,7 +26,7 @@ import type {
 import type { ClipboardTextFormat, MessageCopyRequest } from '../../../types/messageCopy';
 import { MAIN_THREAD_ID } from '../../../api/types';
 
-import { PREVIEW_AVATAR_COUNT } from '../../../config';
+import { IS_FEATURE_PREVIEW, PREVIEW_AVATAR_COUNT } from '../../../config';
 import {
   areReactionsEmpty,
   getCanPostInChat,
@@ -276,6 +276,7 @@ const ContextMenuContainer = ({
   const {
     openThread,
     openMessageStatistics,
+    openPostInsights,
     updateDraftReplyInfo,
     startEditingMessage,
     pinMessage,
@@ -821,7 +822,11 @@ const ContextMenuContainer = ({
 
   const handleViewStatistics = useLastCallback(() => {
     closeMenu();
-    openMessageStatistics({ messageId: message.id });
+    if (IS_FEATURE_PREVIEW) {
+      openPostInsights({ chatId: message.chatId, messageId: message.id });
+    } else {
+      openMessageStatistics({ messageId: message.id });
+    }
   });
 
   const handleReport = useLastCallback(() => {

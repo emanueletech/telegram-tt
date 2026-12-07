@@ -195,6 +195,17 @@ export interface LangPair {
   'ChannelDraftDeleteConfirm': undefined;
   'ChannelDraftPublished': undefined;
   'ChannelDraftScheduled': undefined;
+  'PostInsights': undefined;
+  'PostInsightsViews': undefined;
+  'PostInsightsClicks': undefined;
+  'PostInsightsCtr': undefined;
+  'PostInsightsVsAverage': undefined;
+  'PostInsightsLinks': undefined;
+  'PostInsightsByHour': undefined;
+  'PostInsightsSources': undefined;
+  'PostInsightsFromChannel': undefined;
+  'PostInsightsFromForwards': undefined;
+  'PostInsightsTopPosts': undefined;
   'StatsLinkClicks': undefined;
   'StatsLinkClicksTotal': undefined;
   'StatsLinkClicksUnique': undefined;
@@ -6486,6 +6497,9 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   'ChannelDraftWordsRemoved': {
     'count': V;
   };
+  'PostInsightsChip': {
+    'count': V;
+  };
   'Participants': {
     'count': V;
   };
@@ -8956,6 +8970,7 @@ export interface LangPluralKeyGroups {
       | 'LimitReachedStoriesMonthlyFinal'
       | 'ChannelDraftWordsAdded'
       | 'ChannelDraftWordsRemoved'
+      | 'PostInsightsChip'
       | 'Participants'
       | 'BotInviteLimit'
       | 'RequestPeerSelectLimit'
