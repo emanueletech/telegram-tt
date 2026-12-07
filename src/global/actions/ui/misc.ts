@@ -211,6 +211,30 @@ addActionHandler('toggleMessageStatistics', (global, actions, payload): ActionRe
   }, tabId);
 });
 
+addActionHandler('openPostInsights', (global, actions, payload): ActionReturnType => {
+  const { chatId, messageId, tabId = getCurrentTabId() } = payload;
+  return updateTabState(global, { postInsights: { chatId, messageId } }, tabId);
+});
+
+addActionHandler('closePostInsights', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+  return updateTabState(global, { postInsights: undefined }, tabId);
+});
+
+addActionHandler('openMessageStatistics', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId(), messageId } = payload;
+  return updateTabState(global, {
+    isStatisticsShown: true,
+    statistics: {
+      ...selectTabState(global, tabId).statistics,
+      currentMessageId: messageId,
+      currentMessage: undefined,
+      currentStoryId: undefined,
+      currentStory: undefined,
+    },
+  }, tabId);
+});
+
 addActionHandler('toggleStoryStatistics', (global, actions, payload): ActionReturnType => {
   const { tabId = getCurrentTabId(), storyId } = payload || {};
   return updateTabState(global, {

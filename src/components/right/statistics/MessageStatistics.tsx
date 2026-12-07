@@ -24,6 +24,7 @@ import useStatisticsCharts from './hooks/useStatisticsCharts';
 import Island, { IslandTitle } from '../../gili/layout/Island';
 import InfiniteScroll from '../../ui/InfiniteScroll';
 import Loading from '../../ui/Loading';
+import StatisticsLinkClicks from './StatisticsLinkClicks';
 import StatisticsMessagePublicForward from './StatisticsMessagePublicForward';
 import StatisticsOverview from './StatisticsOverview';
 
@@ -32,6 +33,7 @@ import styles from './Statistics.module.scss';
 const GRAPH_TITLES: Record<string, RegularLangKey> = {
   viewsGraph: 'StatsMessageInteractionsTitle',
   reactionsGraph: 'Reactions',
+  linkClicksGraph: 'StatsLinkClicksGraph',
 };
 const GRAPHS = Object.keys(GRAPH_TITLES) as (keyof ApiPostStatistics)[];
 
@@ -177,6 +179,10 @@ function MessageStatistics({
       <Island>
         <StatisticsOverview statistics={statistics} type="message" />
       </Island>
+
+      {statistics.linkClicks && (
+        <StatisticsLinkClicks linkClicks={statistics.linkClicks} viewsCount={statistics.viewsCount} />
+      )}
 
       {(!loadedChartsRef.current.size || !statistics.publicForwardsData) && <Loading />}
 

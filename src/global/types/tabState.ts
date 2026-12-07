@@ -617,6 +617,10 @@ export type TabState = {
 
   safeLinkModalUrl?: string;
   safeLinkModalIsWidget?: boolean;
+  postInsights?: {
+    chatId: string;
+    messageId: number;
+  };
   mapModal?: {
     point: ApiGeoPoint;
     zoom?: number;

@@ -1008,6 +1008,14 @@ export interface ActionPayloads {
   toggleMessageStatistics: ({
     messageId?: number;
   } & WithTabId) | undefined;
+  openPostInsights: {
+    chatId: string;
+    messageId: number;
+  } & WithTabId;
+  closePostInsights: WithTabId | undefined;
+  openMessageStatistics: {
+    messageId: number;
+  } & WithTabId;
   toggleStoryStatistics: ({
     storyId?: number;
   } & WithTabId) | undefined;

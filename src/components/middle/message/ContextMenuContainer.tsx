@@ -26,7 +26,7 @@ import type {
 import type { ClipboardTextFormat, MessageCopyRequest } from '../../../types/messageCopy';
 import { MAIN_THREAD_ID } from '../../../api/types';
 
-import { PREVIEW_AVATAR_COUNT } from '../../../config';
+import { IS_FEATURE_PREVIEW, PREVIEW_AVATAR_COUNT } from '../../../config';
 import {
   areReactionsEmpty,
   getCanPostInChat,
@@ -142,6 +142,7 @@ type StateProps = {
   canUnpin?: boolean;
   canDelete?: boolean;
   canReport?: boolean;
+  canViewStatistics?: boolean;
   canEdit?: boolean;
   canAppendTodoList?: boolean;
   canForward?: boolean;
@@ -220,6 +221,7 @@ const ContextMenuContainer = ({
   canShowReactionsCount,
   chat,
   canReport,
+  canViewStatistics,
   canShowReactionList,
   canEdit,
   canAppendTodoList,
@@ -273,6 +275,8 @@ const ContextMenuContainer = ({
 }: OwnProps & StateProps) => {
   const {
     openThread,
+    openMessageStatistics,
+    openPostInsights,
     updateDraftReplyInfo,
     startEditingMessage,
     pinMessage,
@@ -816,6 +820,15 @@ const ContextMenuContainer = ({
 
   const reportMessageIds = useMemo(() => (album ? album.messages : [message]).map(({ id }) => id), [album, message]);
 
+  const handleViewStatistics = useLastCallback(() => {
+    closeMenu();
+    if (IS_FEATURE_PREVIEW) {
+      openPostInsights({ chatId: message.chatId, messageId: message.id });
+    } else {
+      openMessageStatistics({ messageId: message.id });
+    }
+  });
+
   const handleReport = useLastCallback(() => {
     if (!chat) return;
     setIsMenuOpen(false);
@@ -860,6 +873,7 @@ const ContextMenuContainer = ({
         canDelete={canDelete}
         canPin={canPin}
         canReport={canReport}
+        canViewStatistics={canViewStatistics}
         repliesThreadInfo={repliesThreadInfo}
         canUnpin={canUnpin}
         canEdit={canEdit}
@@ -906,6 +920,7 @@ const ContextMenuContainer = ({
         onRepostToStory={handleRepostToStory}
         onDelete={handleDelete}
         onReport={handleReport}
+        onViewStatistics={handleViewStatistics}
         onFaveSticker={handleFaveSticker}
         onUnfaveSticker={handleUnfaveSticker}
         onSelect={handleSelectMessage}
@@ -1122,6 +1137,8 @@ export default memo(withGlobal<OwnProps>(
       canClosePoll: !message.isEphemeral && !isScheduled && canClosePoll,
       activeDownloads,
       canShowSeenBy: !message.isEphemeral && canShowSeenBy,
+      canViewStatistics: Boolean(isChannel && chatFullInfo?.canViewStatistics && !isScheduled && !isLocal
+        && !message.isEphemeral),
       canLoadReadDate: !message.isEphemeral && canLoadReadDate,
       shouldRenderShowWhen: !message.isEphemeral && shouldRenderShowWhen,
       enabledReactions: message.isEphemeral || chat?.isForbidden ? undefined : chatFullInfo?.enabledReactions,

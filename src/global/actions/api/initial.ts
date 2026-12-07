@@ -1,3 +1,4 @@
+import type { ApiInitialArgs } from '../../../api/types';
 import type { ActionReturnType } from '../../types';
 import { ManagementProgress } from '../../../types';
 
@@ -16,6 +17,7 @@ import {
 } from '../../../util/browser/windowEnvironment';
 import * as cacheApi from '../../../util/cacheApi';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
+import { IS_FEATURE_PREVIEW_DEMO } from '../../../util/featurePreview/demo';
 import {
   ACCOUNT_SLOT, getAccountsInfo, getAccountSlotUrl, getFirstLoggedInAccountSlot,
 } from '../../../util/multiaccount';
@@ -38,6 +40,7 @@ import {
 } from '../../../util/sessions';
 import { clearPlaintextStoryRecords, clearStoryRecords } from '../../../util/storyDrafts';
 import { cancelAllStoryUploads } from '../../../util/storyUploadQueue';
+import { updatePeerColors } from '../../../util/theme';
 import { clearWallpaperBlobs } from '../../../util/wallpaper/storage';
 import { interruptWebLogin, rejectWebLogin, resolveWebLogin } from '../../../util/webLogin';
 import { webLoginHandoffPromise } from '../../../util/webLoginHandoff';
@@ -46,6 +49,7 @@ import {
   callApi, callApiLocal, closeApi, initApi, setShouldEnableDebugLog,
 } from '../../../api/gramjs';
 import { removeGlobalFromCache, removeSharedStateFromCache } from '../../cache';
+import { buildFeaturePreviewDemoGlobal } from '../../featurePreviewDemo';
 import {
   addActionHandler, getGlobal, setGlobal,
 } from '../../index';
@@ -63,6 +67,15 @@ let isInitializingApi = false;
 const API_DESTROY_TIMEOUT_MS = 3000;
 
 addActionHandler('initApi', async (global, actions): Promise<void> => {
+  if (IS_FEATURE_PREVIEW_DEMO) {
+    global = buildFeaturePreviewDemoGlobal(global);
+    setGlobal(global);
+    updatePeerColors({});
+    // Registers the update handler only: the demo answers requests itself and never connects
+    void initApi(actions.apiUpdate, {} as ApiInitialArgs);
+    return;
+  }
+
   if (isInitializingApi) return;
   isInitializingApi = true;
   try {

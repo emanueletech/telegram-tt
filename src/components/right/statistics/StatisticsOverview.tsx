@@ -3,6 +3,7 @@ import { memo } from '../../../lib/teact/teact';
 import type {
   ApiBoostStatistics, ApiChannelMonetizationStatistics,
   ApiChannelStatistics, ApiGroupStatistics, ApiPostStatistics, ApiTypeCurrencyAmount, StatisticsOverviewItem,
+  StatisticsOverviewPercentage,
 } from '../../../api/types';
 import type { RegularLangKey } from '../../../types/language';
 
@@ -81,6 +82,17 @@ const STORY_OVERVIEW: OverviewCell[][] = [
   ],
 ];
 
+const LINK_CLICKS_OVERVIEW: OverviewCell[][] = [
+  [
+    { name: 'clicks', title: 'StatsLinkClicksTotal', isPlain: true },
+    { name: 'clickThroughRate', title: 'StatsLinkClicksRate', isPercentage: true },
+  ],
+  [
+    { name: 'uniqueClicks', title: 'StatsLinkClicksUnique', isPlain: true },
+    { name: 'linksCount', title: 'StatsLinkClicksLinks', isPlain: true },
+  ],
+];
+
 const BOOST_OVERVIEW: OverviewCell[][] = [
   [
     { name: 'level', title: 'StatsBoostsLevel', isPlain: true },
@@ -98,7 +110,14 @@ const BOOST_OVERVIEW: OverviewCell[][] = [
   ],
 ];
 
-type StatisticsType = 'channel' | 'group' | 'message' | 'boost' | 'story' | 'monetization';
+type StatisticsType = 'channel' | 'group' | 'message' | 'linkClicks' | 'boost' | 'story' | 'monetization';
+
+export type LinkClicksOverview = {
+  clicks: number;
+  uniqueClicks: number;
+  linksCount: number;
+  clickThroughRate: StatisticsOverviewPercentage;
+};
 
 const DEFAULT_VALUE = 0;
 
@@ -111,6 +130,7 @@ export type OwnProps = {
     ApiChannelStatistics |
     ApiGroupStatistics |
     ApiPostStatistics |
+    LinkClicksOverview |
     ApiBoostStatistics |
     ApiChannelMonetizationStatistics;
   subtitle?: React.ReactNode;
@@ -288,6 +308,8 @@ function getSchemaByType(type: StatisticsType) {
       return GROUP_OVERVIEW;
     case 'message':
       return MESSAGE_OVERVIEW;
+    case 'linkClicks':
+      return LINK_CLICKS_OVERVIEW;
     case 'boost':
       return BOOST_OVERVIEW;
     case 'story':

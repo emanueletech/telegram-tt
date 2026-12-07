@@ -84,6 +84,7 @@ type OwnProps = {
   canUnpin?: boolean;
   canDelete?: boolean;
   canReport?: boolean;
+  canViewStatistics?: boolean;
   canShowReactionsCount?: boolean;
   canShowReactionList?: boolean;
   canBuyPremium?: boolean;
@@ -131,6 +132,7 @@ type OwnProps = {
   onDelete?: NoneToVoidFunction;
   onFaveSticker?: NoneToVoidFunction;
   onReport?: NoneToVoidFunction;
+  onViewStatistics?: NoneToVoidFunction;
   onUnfaveSticker?: NoneToVoidFunction;
   onSelect?: NoneToVoidFunction;
   onSend?: NoneToVoidFunction;
@@ -200,6 +202,7 @@ const MessageContextMenu = ({
   canForward,
   canRepostToStory,
   canReport,
+  canViewStatistics,
   canFaveSticker,
   canUnfaveSticker,
   canCopy,
@@ -240,6 +243,7 @@ const MessageContextMenu = ({
   onDelete,
   onFaveSticker,
   onReport,
+  onViewStatistics,
   onUnfaveSticker,
   onSelect,
   onSend,
@@ -628,6 +632,9 @@ const MessageContextMenu = ({
           <MenuItem icon="play-story" onClick={onRepostToStory}>{lang('StoryRepostToStory')}</MenuItem>
         )}
         {canSelect && <MenuItem icon="select" onClick={onSelect}>{lang('CommonSelect')}</MenuItem>}
+        {canViewStatistics && (
+          <MenuItem icon="stats" onClick={onViewStatistics}>{lang('Statistics')}</MenuItem>
+        )}
         {canReport && <MenuItem icon="flag" onClick={onReport}>{lang('ReportPeerReport')}</MenuItem>}
         {canDelete && (message.anchorMsgId ? (
           <MenuItem destructive icon="reload" onClick={onDelete}>

@@ -58,8 +58,23 @@ export interface ApiPostStatistics {
   reactionsCount?: number;
   publicForwards?: number;
   publicForwardsData?: (ApiMessagePublicForward | ApiStoryPublicForward)[];
+  linkClicks?: ApiPostLinkClicks;
+  linkClicksGraph?: TypeStatisticsGraph;
 
   nextOffset?: string;
+}
+
+export interface ApiPostLinkClicks {
+  clicks: number;
+  uniqueClicks: number;
+  // Clicks by readers who saw the post forwarded to another chat
+  clicksFromForwards?: number;
+  links: ApiPostLinkClicksItem[];
+}
+
+export interface ApiPostLinkClicksItem {
+  url: string;
+  clicks: number;
 }
 
 export interface ApiBoostStatistics {

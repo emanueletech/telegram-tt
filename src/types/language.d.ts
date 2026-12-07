@@ -146,6 +146,24 @@ export interface LangPair {
   'StatsMessageViews': undefined;
   'StatsMessagePrivateShares': undefined;
   'StatsMessagePublicShares': undefined;
+  'PostInsights': undefined;
+  'PostInsightsViews': undefined;
+  'PostInsightsClicks': undefined;
+  'PostInsightsCtr': undefined;
+  'PostInsightsVsAverage': undefined;
+  'PostInsightsLinks': undefined;
+  'PostInsightsByHour': undefined;
+  'PostInsightsSources': undefined;
+  'PostInsightsFromChannel': undefined;
+  'PostInsightsFromForwards': undefined;
+  'PostInsightsTopPosts': undefined;
+  'StatsLinkClicks': undefined;
+  'StatsLinkClicksTotal': undefined;
+  'StatsLinkClicksUnique': undefined;
+  'StatsLinkClicksRate': undefined;
+  'StatsLinkClicksLinks': undefined;
+  'StatsLinkClicksGraph': undefined;
+  'StatsLinkClicksDescription': undefined;
   'StatsGroupMembers': undefined;
   'StatsGroupMessages': undefined;
   'StatsGroupViewers': undefined;
@@ -3879,6 +3897,9 @@ export interface LangPairWithVariables<V = LangVariable> {
     'limit4': V;
     'limit5': V;
   };
+  'StatsLinkClicksShare': {
+    'percent': V;
+  };
   'SpeakingWithVolume': {
     'volume': V;
   };
@@ -6399,6 +6420,9 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   'LimitReachedStoriesMonthlyFinal': {
     'count': V;
   };
+  'PostInsightsChip': {
+    'count': V;
+  };
   'Participants': {
     'count': V;
   };
@@ -7345,6 +7369,15 @@ export interface LangKeyGroups {
       | 'PremiumPreviewLimitsDescription';
     variables: 'limit1' | 'limit2' | 'limit3' | 'limit4' | 'limit5';
   };
+  'percent': {
+    keys:
+      | 'StatsLinkClicksShare'
+      | 'GiftDiscount'
+      | 'GiftCraftSuccessChance'
+      | 'PaidMessageTransactionDescription'
+      | 'StarTransactionCommission';
+    variables: 'percent';
+  };
   'volume': {
     keys:
       | 'SpeakingWithVolume';
@@ -7905,14 +7938,6 @@ export interface LangKeyGroups {
       | 'GiftMakeUniqueDescription'
       | 'PremiumEmojiStatusTitle';
     variables: 'link' | 'user';
-  };
-  'percent': {
-    keys:
-      | 'GiftDiscount'
-      | 'GiftCraftSuccessChance'
-      | 'PaidMessageTransactionDescription'
-      | 'StarTransactionCommission';
-    variables: 'percent';
   };
   'receiver': {
     keys:
@@ -8855,6 +8880,7 @@ export interface LangPluralKeyGroups {
       | 'LimitReachedStoriesWeeklyFinal'
       | 'LimitReachedStoriesMonthly'
       | 'LimitReachedStoriesMonthlyFinal'
+      | 'PostInsightsChip'
       | 'Participants'
       | 'BotInviteLimit'
       | 'RequestPeerSelectLimit'
