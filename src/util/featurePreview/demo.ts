@@ -4,15 +4,14 @@ import type {
 } from '../../api/types';
 import { ApiMessageEntityTypes } from '../../api/types';
 
-import { IS_FEATURE_PREVIEW } from '../../config';
+import { IS_FEATURE_PREVIEW_DEMO } from '../../config';
 import { CHANNEL_DRAFTS_STORAGE_KEY as DRAFTS_STORAGE_KEY } from './channelDrafts';
 
 /**
  * Offline demo of the proposed features: `?demo` in a `FEATURE_PREVIEW=1` build replaces the connection to Telegram
  * with a sample channel, so reviewers can try link click statistics and shared drafts without an account.
  */
-export const IS_FEATURE_PREVIEW_DEMO = IS_FEATURE_PREVIEW
-  && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('demo');
+export { IS_FEATURE_PREVIEW_DEMO };
 
 export const DEMO_CURRENT_USER_ID = '7001';
 export const DEMO_CO_ADMIN_ID = '7002';
