@@ -146,6 +146,33 @@ export interface LangPair {
   'StatsMessageViews': undefined;
   'StatsMessagePrivateShares': undefined;
   'StatsMessagePublicShares': undefined;
+  'ChannelDrafts': undefined;
+  'ChannelDraft': undefined;
+  'ChannelDraftsInfo': undefined;
+  'ChannelDraftsEmpty': undefined;
+  'ChannelDraftNew': undefined;
+  'ChannelDraftUntitled': undefined;
+  'ChannelDraftStateReady': undefined;
+  'ChannelDraftStateInProgress': undefined;
+  'ChannelDraftText': undefined;
+  'ChannelDraftReadyToggle': undefined;
+  'ChannelDraftNewInfo': undefined;
+  'ChannelDraftCommentPlaceholder': undefined;
+  'ChannelDraftCommentSend': undefined;
+  'ChannelDraftPublish': undefined;
+  'ChannelDraftSchedule': undefined;
+  'ChannelDraftDelete': undefined;
+  'ChannelDraftDeleteConfirm': undefined;
+  'ChannelDraftSaveFirst': undefined;
+  'ChannelDraftPublished': undefined;
+  'ChannelDraftScheduled': undefined;
+  'StatsLinkClicks': undefined;
+  'StatsLinkClicksTotal': undefined;
+  'StatsLinkClicksUnique': undefined;
+  'StatsLinkClicksRate': undefined;
+  'StatsLinkClicksLinks': undefined;
+  'StatsLinkClicksGraph': undefined;
+  'StatsLinkClicksDescription': undefined;
   'StatsGroupMembers': undefined;
   'StatsGroupMessages': undefined;
   'StatsGroupViewers': undefined;
@@ -3879,6 +3906,19 @@ export interface LangPairWithVariables<V = LangVariable> {
     'limit4': V;
     'limit5': V;
   };
+  'ChannelDraftEditedBy': {
+    'user': V;
+    'time': V;
+  };
+  'ChannelDraftMeta': {
+    'author': V;
+    'date': V;
+    'editor': V;
+    'time': V;
+  };
+  'StatsLinkClicksShare': {
+    'percent': V;
+  };
   'SpeakingWithVolume': {
     'volume': V;
   };
@@ -6399,6 +6439,9 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   'LimitReachedStoriesMonthlyFinal': {
     'count': V;
   };
+  'ChannelDraftComments': {
+    'count': V;
+  };
   'Participants': {
     'count': V;
   };
@@ -7345,6 +7388,27 @@ export interface LangKeyGroups {
       | 'PremiumPreviewLimitsDescription';
     variables: 'limit1' | 'limit2' | 'limit3' | 'limit4' | 'limit5';
   };
+  'time,user': {
+    keys:
+      | 'ChannelDraftEditedBy'
+      | 'UserUpdatedName'
+      | 'UserUpdatedPhoto';
+    variables: 'time' | 'user';
+  };
+  'author,date,editor,time': {
+    keys:
+      | 'ChannelDraftMeta';
+    variables: 'author' | 'date' | 'editor' | 'time';
+  };
+  'percent': {
+    keys:
+      | 'StatsLinkClicksShare'
+      | 'GiftDiscount'
+      | 'GiftCraftSuccessChance'
+      | 'PaidMessageTransactionDescription'
+      | 'StarTransactionCommission';
+    variables: 'percent';
+  };
   'volume': {
     keys:
       | 'SpeakingWithVolume';
@@ -7906,14 +7970,6 @@ export interface LangKeyGroups {
       | 'PremiumEmojiStatusTitle';
     variables: 'link' | 'user';
   };
-  'percent': {
-    keys:
-      | 'GiftDiscount'
-      | 'GiftCraftSuccessChance'
-      | 'PaidMessageTransactionDescription'
-      | 'StarTransactionCommission';
-    variables: 'percent';
-  };
   'receiver': {
     keys:
       | 'GiftHideNameDescription';
@@ -7935,12 +7991,6 @@ export interface LangKeyGroups {
       | 'PaneMessagePaidMessageCharge'
       | 'ActionPaidMessagePrice';
     variables: 'amount' | 'peer';
-  };
-  'time,user': {
-    keys:
-      | 'UserUpdatedName'
-      | 'UserUpdatedPhoto';
-    variables: 'time' | 'user';
   };
   'giftName': {
     keys:
@@ -8855,6 +8905,7 @@ export interface LangPluralKeyGroups {
       | 'LimitReachedStoriesWeeklyFinal'
       | 'LimitReachedStoriesMonthly'
       | 'LimitReachedStoriesMonthlyFinal'
+      | 'ChannelDraftComments'
       | 'Participants'
       | 'BotInviteLimit'
       | 'RequestPeerSelectLimit'

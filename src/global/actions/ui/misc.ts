@@ -211,6 +211,20 @@ addActionHandler('toggleMessageStatistics', (global, actions, payload): ActionRe
   }, tabId);
 });
 
+addActionHandler('openMessageStatistics', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId(), messageId } = payload;
+  return updateTabState(global, {
+    isStatisticsShown: true,
+    statistics: {
+      ...selectTabState(global, tabId).statistics,
+      currentMessageId: messageId,
+      currentMessage: undefined,
+      currentStoryId: undefined,
+      currentStory: undefined,
+    },
+  }, tabId);
+});
+
 addActionHandler('toggleStoryStatistics', (global, actions, payload): ActionReturnType => {
   const { tabId = getCurrentTabId(), storyId } = payload || {};
   return updateTabState(global, {

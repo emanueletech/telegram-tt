@@ -6,6 +6,7 @@ import type {
   ApiAudio,
   ApiAvatarUpload,
   ApiBirthday,
+  ApiChannelDraftState,
   ApiChat,
   ApiChatAdminRights,
   ApiChatBannedRights,
@@ -1008,6 +1009,9 @@ export interface ActionPayloads {
   toggleMessageStatistics: ({
     messageId?: number;
   } & WithTabId) | undefined;
+  openMessageStatistics: {
+    messageId: number;
+  } & WithTabId;
   toggleStoryStatistics: ({
     storyId?: number;
   } & WithTabId) | undefined;
@@ -1178,6 +1182,33 @@ export interface ActionPayloads {
   toggleManagement: ({
     force?: boolean;
   } & WithTabId) | undefined;
+  loadChannelDrafts: {
+    chatId: string;
+  };
+  openChannelDraft: {
+    chatId: string;
+    draftId?: string;
+  } & WithTabId;
+  saveChannelDraft: {
+    chatId: string;
+    draftId?: string;
+    text: ApiFormattedText;
+    state: ApiChannelDraftState;
+  } & WithTabId;
+  deleteChannelDraft: {
+    chatId: string;
+    draftId: string;
+  } & WithTabId;
+  addChannelDraftComment: {
+    chatId: string;
+    draftId: string;
+    text: string;
+  };
+  publishChannelDraft: {
+    chatId: string;
+    draftId: string;
+    scheduledAt?: number;
+  } & WithTabId;
   requestNextManagementScreen: ({
     screen?: ManagementScreens;
   } & WithTabId) | undefined;

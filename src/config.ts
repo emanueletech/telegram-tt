@@ -39,6 +39,8 @@ export const PAGE_TITLE_TAURI = 'Telegram Air';
 export const TELEGRAM_API_ID = Number(import.meta.env.TG_TELEGRAM_API_ID);
 export const TELEGRAM_API_HASH = import.meta.env.TG_TELEGRAM_API_HASH;
 export const TEST_SESSION = import.meta.env.TG_TEST_SESSION;
+// Fills data the server does not provide yet for proposed features (post link clicks, shared channel drafts)
+export const IS_FEATURE_PREVIEW = import.meta.env.TG_FEATURE_PREVIEW === '1';
 
 export const SESSION_LEGACY_USER_KEY = 'user_auth';
 export const SESSION_ACCOUNT_PREFIX = 'account';

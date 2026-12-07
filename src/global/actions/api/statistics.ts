@@ -1,4 +1,6 @@
+import { IS_FEATURE_PREVIEW } from '../../../config';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
+import { simulatePostLinkClicks } from '../../../util/featurePreview/linkClicks';
 import { callApi } from '../../../api/gramjs';
 import { addActionHandler, getGlobal, setGlobal } from '../../index';
 import {
@@ -16,6 +18,7 @@ import {
   selectPeer,
   selectPeerStory,
   selectTabState,
+  selectWebPageFromMessage,
 } from '../../selectors';
 
 addActionHandler('loadStatistics', async (global, actions, payload): Promise<void> => {
@@ -97,16 +100,23 @@ addActionHandler('loadMessageStatistics', async (global, actions, payload): Prom
 
   global = getGlobal();
 
+  const message = selectChatMessages(global, chatId)[messageId];
   const {
     viewsCount,
     forwardsCount,
     reactions,
-  } = selectChatMessages(global, chatId)[messageId] || {};
+  } = message || {};
   result.viewsCount = viewsCount;
   result.forwardsCount = forwardsCount;
   result.reactionsCount = reactions?.results
     ? reactions?.results.reduce((acc, reaction) => acc + reaction.count, 0)
     : undefined;
+
+  if (IS_FEATURE_PREVIEW && message && !result.linkClicks) {
+    const webPage = selectWebPageFromMessage(global, message);
+    const webPageUrl = webPage?.webpageType === 'full' ? webPage.url : undefined;
+    Object.assign(result, simulatePostLinkClicks(message, viewsCount, webPageUrl));
+  }
 
   global = updateMessageStatistics(global, result, tabId);
   setGlobal(global);

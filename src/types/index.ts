@@ -569,6 +569,7 @@ export interface ManagementState {
     importers?: ApiChatInviteImporter[];
     requesters?: ApiChatInviteImporter[];
   };
+  openedDraftId?: string;
 }
 
 export enum NewChatMembersProgress {
@@ -678,6 +679,8 @@ export enum ManagementScreens {
   InviteInfo,
   JoinRequests,
   NewDiscussionGroup,
+  ChannelDrafts,
+  ChannelDraft,
 }
 
 export type ManagementType = 'user' | 'group' | 'channel' | 'bot';

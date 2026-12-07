@@ -7,6 +7,7 @@ import type {
   ApiAvailableEffect,
   ApiAvailableReaction,
   ApiBotPreviewMedia,
+  ApiChannelDraft,
   ApiChat,
   ApiChatFolder,
   ApiChatFullInfo,
@@ -121,6 +122,9 @@ export type GlobalState = {
     hash: string;
   };
   aiChatStyleByChatId: Record<string, ApiAiComposeStyle>;
+  channelDrafts: {
+    byChatId: Record<string, ApiChannelDraft[]>;
+  };
   isCacheApiSupported?: boolean;
   connectionState?: ApiUpdateConnectionStateType;
   currentUserId?: string;

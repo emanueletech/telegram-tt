@@ -8,6 +8,7 @@ import type {
 } from '../../../api/types';
 import { ManagementProgress, ManagementScreens } from '../../../types';
 
+import { IS_FEATURE_PREVIEW } from '../../../config';
 import {
   getChatAvatarHash, getHasAdminRight, isChatChannel, isChatPublic,
 } from '../../../global/helpers';
@@ -50,6 +51,8 @@ type StateProps = {
   availableReactions?: ApiAvailableReaction[];
   hasAutoTranslation?: boolean;
   canToggleAutoTranslation?: boolean;
+  canManageDrafts?: boolean;
+  draftsCount?: number;
 };
 
 const CHANNEL_TITLE_EMPTY = 'NewChannelTitleEmptyError';
@@ -70,6 +73,8 @@ const ManageChannel = ({
   onClose,
   hasAutoTranslation,
   canToggleAutoTranslation,
+  canManageDrafts,
+  draftsCount,
 }: OwnProps & StateProps) => {
   const {
     updateChat,
@@ -80,6 +85,7 @@ const ManageChannel = ({
     loadExportedChatInvites,
     loadChatJoinRequests,
     toggleAutoTranslation,
+    loadChannelDrafts,
   } = getActions();
 
   const currentTitle = chat?.title || '';
@@ -114,6 +120,10 @@ const ManageChannel = ({
   }, [chatId, canInvite]);
 
   useEffect(() => {
+    if (canManageDrafts) loadChannelDrafts({ chatId });
+  }, [chatId, canManageDrafts]);
+
+  useEffect(() => {
     if (progress === ManagementProgress.Complete) {
       setIsProfileFieldsTouched(false);
       setError(undefined);
@@ -143,6 +153,10 @@ const ManageChannel = ({
 
   const handleClickInvites = useLastCallback(() => {
     onScreenSelect(ManagementScreens.Invites);
+  });
+
+  const handleClickDrafts = useLastCallback(() => {
+    onScreenSelect(ManagementScreens.ChannelDrafts);
   });
 
   const handleClickRequests = useLastCallback(() => {
@@ -317,6 +331,17 @@ const ManageChannel = ({
             />
           )}
         </Island>
+        {canManageDrafts && (
+          <Island>
+            <Row
+              before={<RowIcon name="document" />}
+              title={lang('ChannelDrafts')}
+              subtitle={draftsCount !== undefined ? formatInteger(draftsCount) : lang('Loading')}
+              dividerInset={RowDividerInset.IconRegular}
+              onClick={handleClickDrafts}
+            />
+          </Island>
+        )}
         <Island>
           <Row
             before={<RowIcon name="admin" />}
@@ -395,6 +420,8 @@ export default memo(withGlobal<OwnProps>(
       availableReactions: global.reactions.availableReactions,
       hasAutoTranslation,
       canToggleAutoTranslation,
+      canManageDrafts: IS_FEATURE_PREVIEW && getHasAdminRight(chat, 'postMessages'),
+      draftsCount: global.channelDrafts.byChatId[chatId]?.length,
     };
   },
   (global, { chatId }) => {
